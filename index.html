@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE DOUBLE AGENT — CASE 002: THE INSIDE MAN</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-noir: #0a0b0f;
+      --bg-panel: rgba(16, 19, 27, 0.92);
+      --amber: #d9a05b;
+      --amber-bright: #f2c57c;
+      --crimson: #b91c1c;
+      --crimson-bright: #ef4444;
+      --paper: #eae0c8;
+      --paper-dark: #d8cba8;
+      --crt-green: #4ade80;
+      --crt-cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-noir);
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-noir { font-family: 'Playfair Display', Georgia, serif; }
+    .font-typewriter { font-family: 'Special Elite', 'Courier Prime', monospace; }
+    .font-mono-doc { font-family: 'Courier Prime', 'Courier New', monospace; }
+
+    /* Subtle film grain & vignette */
+    .noir-vignette::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.78) 100%);
+      z-index: 5;
+    }
+
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: opacity 0.65s ease, background-image 0.5s ease;
+      z-index: 0;
+    }
+
+    .scene-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 10, 15, 0.65) 0%, rgba(10, 12, 18, 0.45) 50%, rgba(8, 10, 15, 0.82) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glass & Noir Panels */
+    .noir-card {
+      background: rgba(15, 18, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(217, 160, 91, 0.28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .paper-sheet {
+      background: linear-gradient(135deg, #efe6d0 0%, #e4d6b5 50%, #d9c8a2 100%);
+      color: #1f1b16;
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(120, 95, 55, 0.22);
+      border: 1px solid rgba(110, 88, 52, 0.45);
+    }
+
+    /* CRT Computer Terminal */
+    .crt-monitor {
+      background: rgba(7, 14, 22, 0.92);
+      border: 2px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.16), inset 0 0 40px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: hidden;
+    }
+    .crt-monitor::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* On-Monitor 16:9 Stage & Light Screen Viewport */
+    .monitor-stage {
+      width: min(96vw, calc((100vh - 76px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    }
+    .monitor-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+    .monitor-viewport {
+      position: absolute;
+      top: 14%;
+      left: 9.5%;
+      width: 81%;
+      height: 71%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 18px;
+      color: #0f172a;
+      background: rgba(248, 250, 252, 0.18);
+      scrollbar-width: thin;
+      scrollbar-color: #475569 rgba(15, 23, 42, 0.12);
+    }
+    .monitor-viewport::-webkit-scrollbar {
+      width: 9px;
+    }
+    .monitor-viewport::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 999px;
+    }
+    .monitor-viewport::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .monitor-viewport::-webkit-scrollbar-thumb:hover {
+      background: #1e293b;
+      background-clip: content-box;
+    }
+
+    /* Stacked Evidence Hover */
+    .evidence-stack-item {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, filter 0.35s ease;
+      cursor: pointer;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.75));
+    }
+    .evidence-stack-item:hover {
+      z-index: 40 !important;
+      transform: translate(-50%, -56%) scale(1.1) rotate(0deg) !important;
+      filter: drop-shadow(0 0 24px rgba(242, 197, 124, 0.55)) drop-shadow(0 20px 30px rgba(0,0,0,0.85));
+    }
+
+    /* Fanned A4 Documents */
+    .doc-fan-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, z-index 0s;
+      cursor: pointer;
+    }
+    .doc-fan-card:hover {
+      z-index: 40 !important;
+      transform: translateY(-22px) scale(1.06) rotate(0deg) !important;
+      box-shadow: 0 0 30px rgba(217, 160, 91, 0.5), 0 24px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Phone Vibration */
+    @keyframes phoneVibrate {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-3px, 1px) rotate(-1deg); }
+      30% { transform: translate(3px, -1px) rotate(1deg); }
+      45% { transform: translate(-3px, -1px) rotate(-1.2deg); }
+      60% { transform: translate(3px, 1px) rotate(1.2deg); }
+      75% { transform: translate(-2px, 1px) rotate(-0.6deg); }
+      90% { transform: translate(2px, -1px) rotate(0.6deg); }
+    }
+    .vibrating {
+      animation: phoneVibrate 0.38s infinite;
+    }
+
+    /* Fade & Stamp Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.55s ease forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.6) rotate(-14deg); }
+      70% { opacity: 1; transform: scale(0.95) rotate(-6deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+    }
+    .animate-stamp {
+      animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Ending Cinematic Reveal */
+    .ending-line {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: endingReveal 1.3s ease forwards;
+    }
+    @keyframes endingReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 18, 26, 0.7); }
+    ::-webkit-scrollbar-thumb { background: rgba(217, 160, 91, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(217, 160, 91, 0.75); }
+
+    /* Buttons */
+    .btn-noir {
+      background: linear-gradient(180deg, #c98e46 0%, #9b6728 100%);
+      color: #0b0d12;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: 1px solid #f2c57c;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-noir:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(217, 160, 91, 0.32);
+    }
+    .btn-noir:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: rgba(30, 36, 50, 0.88);
+      color: #e5e7eb;
+      border: 1px solid rgba(217, 160, 91, 0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(45, 54, 74, 0.95);
+      border-color: rgba(242, 197, 124, 0.7);
+    }
+
+    /* Phone Hotspots */
+    .phone-hotspot {
+      position: absolute;
+      border-radius: 50%;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="noir-vignette select-none">
+
+  <!-- Dynamic Scene Background -->
+  <div id="sceneBg" class="scene-bg"></div>
+  <div id="sceneOverlay" class="scene-overlay"></div>
+
+  <!-- Main App Container -->
+  <div class="app-layer">
+
+    <!-- Persistent Top HUD (hidden on title & ending) -->
+    <header id="topHud" class="hidden sticky top-0 z-30 w-full bg-[#0a0c12]/90 backdrop-blur-md border-b border-amber-500/25 px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- Case & Mission Indicator -->
+        <div class="flex items-center gap-3">
+          <div class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_8px_#dc2626]"></div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-amber-400/80 font-mono-doc">CASE 002: THE INSIDE MAN</div>
+            <div id="hudMissionTitle" class="text-xs sm:text-sm font-serif-noir font-bold text-stone-100 tracking-wide">MISSION 01 — THE ANONYMOUS LETTER</div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Audio Controls -->
+          <div class="flex items-center gap-2 bg-slate-900/80 border border-amber-500/25 rounded-full px-3 py-1.5">
+            <button id="btnMute" onclick="AudioManager.toggleMute()" title="Mute / Unmute" class="text-amber-300 hover:text-amber-200 focus:outline-none text-sm">
+              🔊
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.8"
+              oninput="AudioManager.setVolume(this.value)"
+              class="w-16 sm:w-24 accent-amber-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg" />
+          </div>
+
+          <!-- Detective's Notebook Button -->
+          <button id="btnNotebook" onclick="NotebookUI.open()" class="relative btn-secondary rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold tracking-wider flex items-center gap-2">
+            <span>📓</span>
+            <span class="hidden sm:inline">DETECTIVE'S NOTEBOOK</span>
+            <span class="sm:hidden">NOTES</span>
+            <span id="notebookBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">NEW</span>
+          </button>
+
+          <!-- Reset Case Button -->
+          <button onclick="UI.openResetModal()" title="Reset Case" class="text-xs text-stone-400 hover:text-red-400 border border-stone-700 hover:border-red-500/50 rounded-lg px-2.5 py-1.5 transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main id="stage" class="flex-1 flex flex-col items-center justify-center w-full px-3 sm:px-6 py-4 sm:py-6">
+      <!-- Dynamic Scene Content Rendered Here -->
+    </main>
+
+  </div>
+
+  <!-- Toast / Clue Notification Banner -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Detective's Notebook Modal -->
+  <div id="notebookModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="paper-sheet w-full max-w-3xl max-h-[88vh] rounded-xl flex flex-col overflow-hidden animate-fade-in">
+      <!-- Notebook Header -->
+      <div class="bg-[#231c15] text-amber-100 px-5 py-4 flex items-center justify-between border-b-2 border-amber-700/60">
+        <div>
+          <div class="text-[11px] font-mono-doc tracking-[0.25em] text-amber-400">CONFIDENTIAL CASE FILE</div>
+          <h2 class="text-xl font-serif-noir font-bold">DETECTIVE'S NOTEBOOK</h2>
+        </div>
+        <button onclick="NotebookUI.close()" class="text-amber-200 hover:text-white text-2xl leading-none px-2 py-1">&times;</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex bg-[#d8caa8] border-b border-amber-900/30 font-mono-doc text-xs sm:text-sm font-bold">
+        <button id="nbTabSuspects" onclick="NotebookUI.switchTab('suspects')" class="flex-1 py-3 tracking-wider border-b-2 border-red-800 bg-[#efe6d0] text-red-950">SUSPECTS</button>
+        <button id="nbTabEvidence" onclick="NotebookUI.switchTab('evidence')" class="flex-1 py-3 tracking-wider border-b-2 border-transparent text-stone-700 hover:bg-[#e5d8b8]">EVIDENCE</button>
+        <button id="nbTabTimeline" onclick="NotebookUI.switchTab('timeline')" class="flex-1 py-3 tracking-wider border-b-2 border-transparent text-stone-700 hover:bg-[#e5d8b8]">TIMELINE</button>
+      </div>
+
+      <!-- Notebook Content -->
+      <div id="notebookContent" class="p-5 overflow-y-auto flex-1 font-mono-doc text-sm leading-relaxed space-y-4"></div>
+
+      <div class="bg-[#d8caa8] px-5 py-3 border-t border-amber-900/30 flex justify-end">
+        <button onclick="NotebookUI.close()" class="bg-[#231c15] hover:bg-[#352a1f] text-amber-100 px-5 py-2 rounded-lg text-xs font-bold tracking-wider">CLOSE NOTEBOOK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Inspection / Lightbox Modal -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div id="modalBox" class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-xl animate-fade-in"></div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="noir-card max-w-md w-full rounded-xl p-6 text-center space-y-4">
+      <h3 class="text-xl font-serif-noir font-bold text-amber-300">Reset Investigation?</h3>
+      <p class="text-sm text-stone-300">All collected clues, notebook entries, and mission progress for Case 002 will be cleared.</p>
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="UI.closeResetModal()" class="btn-secondary px-5 py-2 rounded-lg text-sm">Cancel</button>
+        <button onclick="Game.resetProgress()" class="bg-red-700 hover:bg-red-600 text-white font-bold px-5 py-2 rounded-lg text-sm">Reset Case</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       AUDIO MANAGER
+       Handles all MP3 playback (single-track guarantee, zero overlap) and
+       subtle Web Audio API typewriter ticks.
+       ========================================================================= */
+    const AudioManager = {
+      currentAudio: null,
+      currentSrc: null,
+      ringtoneAudios: [],
+      isMuted: false,
+      volume: 0.8,
+      audioCtx: null,
+
+      initCtx() {
+        if (!this.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) this.audioCtx = new Ctx();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume().catch(() => {});
+        }
+      },
+
+      startRingtone() {
+        if (this.ringtoneAudios.length > 0) return;
+        this.stopAll();
+        const vol = this.isMuted ? 0 : 1.0;
+        const a1 = new Audio('items/phone call sound.mp3');
+        const a2 = new Audio('items/phone call sound.mp3');
+        a1.loop = true;
+        a2.loop = true;
+        a1.volume = vol;
+        a2.volume = vol;
+        this.ringtoneAudios = [a1, a2];
+        const p1 = a1.play();
+        const p2 = a2.play();
+        if (p1 && p1.catch) p1.catch(() => {});
+        if (p2 && p2.catch) p2.catch(() => {});
+      },
+
+      stopRingtone() {
+        this.ringtoneAudios.forEach(a => {
+          try {
+            a.pause();
+            a.currentTime = 0;
+          } catch (e) {}
+        });
+        this.ringtoneAudios = [];
+      },
+
+      stopAll() {
+        this.stopRingtone();
+        if (this.currentAudio) {
+          try {
+            this.currentAudio.pause();
+            this.currentAudio.currentTime = 0;
+            this.currentAudio.onended = null;
+            this.currentAudio.ontimeupdate = null;
+            this.currentAudio.onerror = null;
+          } catch (e) {}
+          this.currentAudio = null;
+          this.currentSrc = null;
+        }
+      },
+
+      play(src, { loop = false, onEnded = null, onTimeUpdate = null, onError = null } = {}) {
+        this.stopAll();
+        const audio = new Audio(src);
+        audio.loop = loop;
+        audio.volume = this.isMuted ? 0 : this.volume;
+        this.currentAudio = audio;
+        this.currentSrc = src;
+
+        if (onTimeUpdate) {
+          audio.ontimeupdate = () => onTimeUpdate(audio.currentTime, audio.duration || 0);
+        }
+        if (onEnded) {
+          audio.onended = () => {
+            if (this.currentAudio === audio) {
+              this.stopAll();
+            }
+            onEnded();
+          };
+        }
+        if (onError) {
+          audio.onerror = () => onError();
+        }
+
+        const p = audio.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            if (onError) onError();
+          });
+        }
+        return audio;
+      },
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (this.currentAudio) {
+          this.currentAudio.volume = this.isMuted ? 0 : this.volume;
+        }
+        this.ringtoneAudios.forEach(a => {
+          a.volume = this.isMuted ? 0 : 1.0;
+        });
+        const btn = document.getElementById('btnMute');
+        if (btn) btn.textContent = this.isMuted ? '🔇' : '🔊';
+      },
+
+      setVolume(val) {
+        this.volume = parseFloat(val);
+        if (this.volume > 0 && this.isMuted) {
+          this.isMuted = false;
+          const btn = document.getElementById('btnMute');
+          if (btn) btn.textContent = '🔊';
+        }
+        if (this.currentAudio) {
+          this.currentAudio.volume = this.isMuted ? 0 : this.volume;
+        }
+        this.ringtoneAudios.forEach(a => {
+          a.volume = this.isMuted ? 0 : 1.0;
+        });
+      },
+
+      playTypeTick() {
+        if (this.isMuted || this.volume <= 0.01) return;
+        try {
+          this.initCtx();
+          if (!this.audioCtx) return;
+          const now = this.audioCtx.currentTime;
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + Math.random() * 180, now);
+          gain.gain.setValueAtTime(0.035 * this.volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.028);
+        } catch (e) {}
+      }
+    };
+
+    /* =========================================================================
+       UTILITY HELPERS
+       ========================================================================= */
+    function normalizeAnswer(str) {
+      return (str || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[.,!?]+$/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function carterImgTag(classes = 'w-14 h-14 rounded-full object-cover border-2 border-amber-400 shadow-lg') {
+      return `<img src="carter.png" onerror="this.onerror=null;this.src='carter.jfif';" alt="Detective Carter" class="${classes}" />`;
+    }
+
+    /* Typewriter Engine (click to skip) */
+    const Typewriter = {
+      activeTimer: null,
+      skipFn: null,
+
+      cancel() {
+        if (this.activeTimer) {
+          clearInterval(this.activeTimer);
+          this.activeTimer = null;
+        }
+        this.skipFn = null;
+      },
+
+      run(element, text, onDone = null, speed = 26) {
+        this.cancel();
+        element.textContent = '';
+        let i = 0;
+        const finish = () => {
+          this.cancel();
+          element.textContent = text;
+          if (onDone) onDone();
+        };
+        this.skipFn = finish;
+
+        this.activeTimer = setInterval(() => {
+          if (i < text.length) {
+            element.textContent += text.charAt(i);
+            if (text.charAt(i) !== ' ' && i % 2 === 0) {
+              AudioManager.playTypeTick();
+            }
+            i++;
+          } else {
+            finish();
+          }
+        }, speed);
+      },
+
+      skip() {
+        if (this.skipFn) this.skipFn();
+      }
+    };
+
+    /* =========================================================================
+       GAME STATE & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'double_agent_case002_v1';
+
+    function createInitialState() {
+      return {
+        scene: 'title', // title, m1_desk, m1_office, m2_hub, m3_interrogation, m4_computer, m4_board, m4_modals, m5_docs, m5_who, m5_accuse, final_phone, ending
+        m1: {
+          envelopeOpened: false,
+          viewed: { A: false, B: false, C: false },
+          officeStep: 'mcq', // mcq, carter1, theory, carter2
+          mcqDone: [false, false, false]
+        },
+        m2: {
+          completed: { emma: false, mark: false, olivia: false, sophie: false }
+        },
+        m3: {
+          suspectIndex: 0, // 0: Emma, 1: Mark, 2: Olivia, 3: Sophie
+          qIndex: 0
+        },
+        m4: {
+          computerStep: 'decode', // decode, where, hotel_btn, hotel_db, hotel_q
+          hotelFound: false,
+          boardMatched: [],
+          modalsStep: 0
+        },
+        m5: {
+          docsViewed: { A: false, B: false, C: false, D: false }
+        },
+        notebook: {
+          suspects: {}, // key -> array of strings
+          evidence: [], // array of { id, title, detail }
+          timeline: []  // array of { time, text }
+        },
+        hasUnreadNotes: false
+      };
+    }
+
+    let State = createInitialState();
+
+    const Game = {
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.scene) {
+              State = Object.assign(createInitialState(), parsed);
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      },
+
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(State));
+        } catch (e) {}
+      },
+
+      hasSavedProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          return parsed && parsed.scene && parsed.scene !== 'title';
+        } catch (e) {
+          return false;
+        }
+      },
+
+      resetProgress() {
+        AudioManager.stopAll();
+        Typewriter.cancel();
+        localStorage.removeItem(STORAGE_KEY);
+        State = createInitialState();
+        UI.closeResetModal();
+        this.goTo('title');
+      },
+
+      addNotebookEvidence(id, title, detail) {
+        if (!State.notebook.evidence.some(e => e.id === id)) {
+          State.notebook.evidence.push({ id, title, detail });
+          State.hasUnreadNotes = true;
+          UI.updateNotebookBadge();
+          this.save();
+        }
+      },
+
+      addNotebookTimeline(time, text) {
+        if (!State.notebook.timeline.some(t => t.text === text)) {
+          State.notebook.timeline.push({ time, text });
+          State.hasUnreadNotes = true;
+          UI.updateNotebookBadge();
+          this.save();
+        }
+      },
+
+      addNotebookSuspect(name, lines) {
+        State.notebook.suspects[name] = lines;
+        State.hasUnreadNotes = true;
+        UI.updateNotebookBadge();
+        this.save();
+      },
+
+      goTo(sceneName) {
+        const keepRingtone = sceneName === 'final_phone' && AudioManager.ringtoneAudios.length > 0;
+        if (!keepRingtone) {
+          AudioManager.stopAll();
+        }
+        Typewriter.cancel();
+        UI.closeModal();
+        State.scene = sceneName;
+        this.save();
+        this.render();
+      },
+
+      render() {
+        const hud = document.getElementById('topHud');
+        const hudTitle = document.getElementById('hudMissionTitle');
+        const showHud = State.scene !== 'title' && State.scene !== 'ending';
+        hud.classList.toggle('hidden', !showHud);
+        UI.updateNotebookBadge();
+
+        const missionMap = {
+          m1_desk: 'MISSION 01 — THE ANONYMOUS LETTER',
+          m1_office: 'MISSION 01 — THE ANONYMOUS LETTER',
+          m2_hub: 'MISSION 02 — FOUR SUSPECTS',
+          m3_interrogation: 'MISSION 03 — THE INTERROGATION ROOM',
+          m4_computer: 'MISSION 04 — THE HIDDEN CODE',
+          m4_board: 'MISSION 04 — INVESTIGATION BOARD',
+          m4_modals: 'MISSION 04 — DEDUCTION ANALYSIS',
+          m5_docs: 'MISSION 05 — THE FINAL ACCUSATION',
+          m5_who: 'MISSION 05 — WHO IS LYING?',
+          m5_accuse: 'MISSION 05 — BUILD YOUR ACCUSATION',
+          final_phone: 'FINAL SCENE — THE INSIDE MAN'
+        };
+        if (missionMap[State.scene]) {
+          hudTitle.textContent = missionMap[State.scene];
+        }
+
+        switch (State.scene) {
+          case 'title': Scenes.renderTitle(); break;
+          case 'm1_desk': Scenes.renderM1Desk(); break;
+          case 'm1_office': Scenes.renderM1Office(); break;
+          case 'm2_hub': Scenes.renderM2Hub(); break;
+          case 'm3_interrogation': Scenes.renderM3Interrogation(); break;
+          case 'm4_computer': Scenes.renderM4Computer(); break;
+          case 'm4_board': Scenes.renderM4Board(); break;
+          case 'm4_modals': Scenes.renderM4Modals(); break;
+          case 'm5_docs': Scenes.renderM5Docs(); break;
+          case 'm5_who': Scenes.renderM5Who(); break;
+          case 'm5_accuse': Scenes.renderM5Accuse(); break;
+          case 'final_phone': Scenes.renderFinalPhone(); break;
+          case 'ending': Scenes.renderEnding(); break;
+          default: Scenes.renderTitle();
+        }
+      }
+    };
+
+    /* =========================================================================
+       UI HELPERS (Backgrounds, Modals, Toasts, Notebook)
+       ========================================================================= */
+    const UI = {
+      setBackground(path, darkOverlay = true) {
+        const bg = document.getElementById('sceneBg');
+        const ov = document.getElementById('sceneOverlay');
+        if (path) {
+          bg.style.backgroundImage = `url('${path}')`;
+          bg.style.backgroundColor = '#0a0b0f';
+        } else {
+          bg.style.backgroundImage = 'none';
+          bg.style.backgroundColor = '#050608';
+        }
+        ov.style.opacity = darkOverlay ? '1' : '0.35';
+      },
+
+      toast(title, message, type = 'clue') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const border = type === 'danger' ? 'border-red-500/80 bg-red-950/90' : 'border-amber-400/80 bg-[#141824]/95';
+        el.className = `pointer-events-auto border ${border} rounded-xl px-4 py-3 shadow-2xl animate-fade-in`;
+        el.innerHTML = `
+          <div class="text-[11px] font-mono-doc tracking-widest uppercase ${type === 'danger' ? 'text-red-300' : 'text-amber-400'} font-bold">${title}</div>
+          <div class="text-xs sm:text-sm text-stone-100 mt-0.5">${message}</div>
+        `;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.4s ease';
+          setTimeout(() => el.remove(), 400);
+        }, 4800);
+      },
+
+      openModal(html) {
+        const overlay = document.getElementById('modalOverlay');
+        const box = document.getElementById('modalBox');
+        box.innerHTML = html;
+        overlay.classList.remove('hidden');
+      },
+
+      closeModal() {
+        document.getElementById('modalOverlay').classList.add('hidden');
+        document.getElementById('modalBox').innerHTML = '';
+      },
+
+      openResetModal() {
+        document.getElementById('resetModal').classList.remove('hidden');
+      },
+
+      closeResetModal() {
+        document.getElementById('resetModal').classList.add('hidden');
+      },
+
+      updateNotebookBadge() {
+        const badge = document.getElementById('notebookBadge');
+        if (badge) badge.classList.toggle('hidden', !State.hasUnreadNotes);
+      }
+    };
+
+    const NotebookUI = {
+      currentTab: 'suspects',
+
+      open() {
+        State.hasUnreadNotes = false;
+        UI.updateNotebookBadge();
+        Game.save();
+        document.getElementById('notebookModal').classList.remove('hidden');
+        this.switchTab(this.currentTab);
+      },
+
+      close() {
+        document.getElementById('notebookModal').classList.add('hidden');
+      },
+
+      switchTab(tab) {
+        this.currentTab = tab;
+        const tabs = ['suspects', 'evidence', 'timeline'];
+        tabs.forEach(t => {
+          const btn = document.getElementById('nbTab' + t.charAt(0).toUpperCase() + t.slice(1));
+          if (t === tab) {
+            btn.className = 'flex-1 py-3 tracking-wider border-b-2 border-red-800 bg-[#efe6d0] text-red-950';
+          } else {
+            btn.className = 'flex-1 py-3 tracking-wider border-b-2 border-transparent text-stone-700 hover:bg-[#e5d8b8]';
+          }
+        });
+        this.renderContent();
+      },
+
+      renderContent() {
+        const el = document.getElementById('notebookContent');
+        if (this.currentTab === 'suspects') {
+          const entries = Object.entries(State.notebook.suspects);
+          if (!entries.length) {
+            el.innerHTML = `<p class="italic text-stone-600">No witness statements recorded yet. Interview the suspects to add their notes here.</p>`;
+            return;
+          }
+          el.innerHTML = entries.map(([name, lines]) => `
+            <div class="border-b border-amber-900/25 pb-3">
+              <h4 class="font-bold text-red-900 uppercase tracking-wider mb-1.5">▸ ${name}</h4>
+              <ul class="list-disc pl-5 space-y-1 text-stone-800">
+                ${lines.map(l => `<li>${l}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('');
+        } else if (this.currentTab === 'evidence') {
+          if (!State.notebook.evidence.length) {
+            el.innerHTML = `<p class="italic text-stone-600">No physical evidence logged yet. Examine the envelope on the desk.</p>`;
+            return;
+          }
+          el.innerHTML = State.notebook.evidence.map(ev => `
+            <div class="bg-[#e3d4b0]/70 border border-amber-900/30 rounded-lg p-3">
+              <div class="font-bold text-red-900 uppercase tracking-wider text-xs">${ev.title}</div>
+              <div class="text-stone-900 mt-1">${ev.detail}</div>
+            </div>
+          `).join('');
+        } else {
+          if (!State.notebook.timeline.length) {
+            el.innerHTML = `<p class="italic text-stone-600">Timeline is empty. Gather times from receipts, witnesses, and records.</p>`;
+            return;
+          }
+          el.innerHTML = `<div class="space-y-2.5 border-l-2 border-red-800/60 pl-4">` +
+            State.notebook.timeline.map(item => `
+              <div>
+                <span class="font-bold text-red-900">${item.time}</span> — <span class="text-stone-900">${item.text}</span>
+              </div>
+            `).join('') + `</div>`;
+        }
+      }
+    };
+
+    /* =========================================================================
+       SCENES IMPLEMENTATION
+       ========================================================================= */
+    const Scenes = {
+
+      /* -----------------------------------------------------------------------
+         TITLE SCREEN
+         ----------------------------------------------------------------------- */
+      renderTitle() {
+        UI.setBackground('background/detective office background.jfif', true);
+        const hasSave = Game.hasSavedProgress();
+        document.getElementById('stage').innerHTML = `
+          <div class="max-w-2xl w-full text-center space-y-8 animate-fade-in px-4">
+            <div class="inline-block border border-amber-500/40 bg-black/50 px-4 py-1.5 rounded-full text-xs font-mono-doc tracking-[0.28em] text-amber-400 uppercase">
+              Interactive Detective Investigation
+            </div>
+            <div class="space-y-3">
+              <h1 class="text-4xl sm:text-6xl font-serif-noir font-extrabold tracking-tight text-stone-100 drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]">
+                THE DOUBLE AGENT
+              </h1>
+              <div class="text-lg sm:text-2xl font-typewriter text-amber-400 tracking-widest">
+                CASE 002: THE INSIDE MAN
+              </div>
+            </div>
+
+            <div class="noir-card rounded-xl p-6 max-w-xl mx-auto text-left border-l-4 border-l-red-700">
+              <div class="text-[11px] font-mono-doc uppercase tracking-widest text-red-400 mb-2">Anonymous Note — End of Case 001</div>
+              <p class="font-typewriter text-stone-200 text-base sm:text-lg leading-relaxed italic">
+                "You found one double agent. But there are more. Be careful who you trust."
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+              <button onclick="State = createInitialState(); Game.goTo('m1_desk');" class="btn-noir px-8 py-3.5 rounded-xl text-sm sm:text-base uppercase w-full sm:w-auto">
+                Start Investigation
+              </button>
+              ${hasSave ? `
+                <button onclick="Game.load(); Game.render();" class="btn-secondary px-8 py-3.5 rounded-xl text-sm sm:text-base font-semibold uppercase tracking-wider w-full sm:w-auto">
+                  Continue Case
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 01 — SCENE 1: THE DESK & ENVELOPE
+         ----------------------------------------------------------------------- */
+      renderM1Desk() {
+        UI.setBackground('background/table background.jfif', false);
+        const opened = State.m1.envelopeOpened;
+        const allViewed = State.m1.viewed.A && State.m1.viewed.B && State.m1.viewed.C;
+
+        if (!opened) {
+          document.getElementById('stage').innerHTML = `
+            <div class="w-full max-w-4xl flex flex-col items-center justify-center space-y-6 animate-fade-in">
+              <div class="noir-card px-6 py-3 rounded-xl text-center">
+                <p class="font-typewriter text-amber-300 text-sm sm:text-base">
+                  An unmarked envelope arrived on your desk this morning. Click it to open.
+                </p>
+              </div>
+
+              <button onclick="Scenes.openM1Envelope()" class="group relative focus:outline-none transition-transform duration-300 hover:scale-105">
+                <img src="items/envelope.png" alt="Anonymous Envelope"
+                  class="w-72 sm:w-96 max-w-[85vw] drop-shadow-[0_24px_35px_rgba(0,0,0,0.85)] group-hover:drop-shadow-[0_0_28px_rgba(242,197,124,0.55)] transition-all duration-300" />
+                <div class="mt-3 inline-block bg-black/75 border border-amber-400/60 text-amber-200 px-4 py-1.5 rounded-full text-xs font-mono-doc tracking-widest uppercase group-hover:bg-amber-500 group-hover:text-black transition">
+                  Open Envelope
+                </div>
+              </button>
+            </div>
+          `;
+        } else {
+          document.getElementById('stage').innerHTML = `
+            <div class="w-full max-w-5xl flex flex-col items-center space-y-5 animate-fade-in">
+              <div class="noir-card px-6 py-3 rounded-xl text-center max-w-2xl">
+                <p class="font-typewriter text-amber-200 text-sm sm:text-base">
+                  Three items were inside the envelope. Hover to lift each item and click to examine it closely.
+                </p>
+                <div class="flex justify-center gap-4 mt-2 text-xs font-mono-doc">
+                  <span class="${State.m1.viewed.A ? 'text-emerald-400' : 'text-stone-400'}">${State.m1.viewed.A ? '✓' : '○'} Evidence A</span>
+                  <span class="${State.m1.viewed.B ? 'text-emerald-400' : 'text-stone-400'}">${State.m1.viewed.B ? '✓' : '○'} Evidence B</span>
+                  <span class="${State.m1.viewed.C ? 'text-emerald-400' : 'text-stone-400'}">${State.m1.viewed.C ? '✓' : '○'} Evidence C</span>
+                </div>
+              </div>
+
+              <!-- Stacked Overlapping Evidence -->
+              <div class="relative w-full max-w-3xl h-[340px] sm:h-[430px]">
+                <img src="items/evidence A.png" alt="Evidence A — The Note"
+                  onclick="Scenes.inspectM1Evidence('A')"
+                  style="left: 34%; top: 52%; transform: translate(-50%, -50%) rotate(-9deg); z-index: 10;"
+                  class="evidence-stack-item absolute w-48 sm:w-64 rounded-md" />
+
+                <img src="items/evidence B.png" alt="Evidence B — The Photograph"
+                  onclick="Scenes.inspectM1Evidence('B')"
+                  style="left: 50%; top: 48%; transform: translate(-50%, -50%) rotate(2deg); z-index: 20;"
+                  class="evidence-stack-item absolute w-48 sm:w-64 rounded-md" />
+
+                <img src="items/evidence C.png" alt="Evidence C — The Receipt"
+                  onclick="Scenes.inspectM1Evidence('C')"
+                  style="left: 66%; top: 53%; transform: translate(-50%, -50%) rotate(10deg); z-index: 30;"
+                  class="evidence-stack-item absolute w-48 sm:w-64 rounded-md" />
+              </div>
+
+              ${allViewed ? `
+                <button onclick="Game.goTo('m1_office')" class="btn-noir px-8 py-3.5 rounded-xl text-sm uppercase animate-fade-in">
+                  Proceed to Detective's Office →
+                </button>
+              ` : `
+                <div class="text-xs font-mono-doc text-stone-300 bg-black/60 px-4 py-2 rounded-full border border-stone-700">
+                  Examine all three pieces of evidence to continue.
+                </div>
+              `}
+            </div>
+          `;
+        }
+      },
+
+      openM1Envelope() {
+        State.m1.envelopeOpened = true;
+        Game.save();
+        this.renderM1Desk();
+      },
+
+      inspectM1Evidence(key) {
+        const data = {
+          A: {
+            title: 'EVIDENCE A — THE NOTE',
+            img: 'items/evidence A.png',
+            questions: [
+              '1. What does the note say?',
+              '2. Who is helping the criminals?',
+              '3. Can the police trust everyone?'
+            ],
+            nbTitle: 'Evidence A — Anonymous Note',
+            nbDetail: 'Warns that someone inside the police station is helping criminals.'
+          },
+          B: {
+            title: 'EVIDENCE B — THE PHOTOGRAPH',
+            img: 'items/evidence B.png',
+            questions: [
+              '1. What can you see in the photograph?',
+              '2. What colour is the watch?',
+              '3. Is it a digital or an analogue watch?',
+              '4. Why might this photograph be important?'
+            ],
+            nbTitle: 'Evidence B — Photograph',
+            nbDetail: 'Shows a person wearing a silver analogue watch.'
+          },
+          C: {
+            title: 'EVIDENCE C — THE RECEIPT',
+            img: 'items/evidence C.png',
+            questions: [
+              '1. What is the name of the restaurant?',
+              '2. What time is printed on the receipt?',
+              '3. How much does the food cost?',
+              '4. Did the customer pay in cash or by card?',
+              '5. What can this receipt tell us?'
+            ],
+            nbTitle: 'Evidence C — Blue Moon Receipt',
+            nbDetail: 'Receipt from Blue Moon restaurant at 8:30 p.m., paid in cash.'
+          }
+        }[key];
+
+        State.m1.viewed[key] = true;
+        Game.addNotebookEvidence('ev_' + key, data.nbTitle, data.nbDetail);
+        if (key === 'C') {
+          Game.addNotebookTimeline('8:30 p.m.', 'Receipt printed at Blue Moon restaurant.');
+        }
+        Game.save();
+
+        UI.openModal(`
+          <div class="noir-card rounded-xl overflow-hidden border border-amber-500/40">
+            <div class="bg-black/60 px-6 py-4 flex items-center justify-between border-b border-amber-500/25">
+              <h3 class="font-serif-noir text-lg sm:text-xl font-bold text-amber-300">${data.title}</h3>
+              <button onclick="UI.closeModal(); Scenes.renderM1Desk();" class="text-stone-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="flex justify-center bg-black/40 p-4 rounded-xl border border-stone-800">
+                <img src="${data.img}" alt="${data.title}" class="max-h-[420px] w-auto object-contain rounded shadow-2xl" />
+              </div>
+              <div class="space-y-4">
+                <div class="inline-block text-[11px] font-mono-doc uppercase tracking-widest text-amber-400 bg-amber-950/50 border border-amber-500/30 px-3 py-1 rounded-full">
+                  Oral Discussion Questions
+                </div>
+                <p class="text-xs text-stone-400">Discuss these questions aloud with your partner or teacher before closing.</p>
+                <ul class="space-y-3 font-typewriter text-stone-100 text-sm sm:text-base">
+                  ${data.questions.map(q => `<li class="bg-slate-900/70 border border-stone-700/70 rounded-lg px-4 py-2.5">${q}</li>`).join('')}
+                </ul>
+                <div class="pt-2">
+                  <button onclick="UI.closeModal(); Scenes.renderM1Desk();" class="btn-noir w-full py-3 rounded-xl text-sm uppercase">
+                    Mark as Examined &amp; Return to Desk
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 01 — SCENE 2: DETECTIVE'S OFFICE
+         ----------------------------------------------------------------------- */
+      renderM1Office() {
+        UI.setBackground('background/detective office background.jfif', true);
+        const step = State.m1.officeStep;
+
+        if (step === 'mcq') {
+          const questions = [
+            {
+              q: '1. What detail can we see in the photograph?',
+              opts: [
+                { k: 'A', t: 'A. The person has a silver watch.' },
+                { k: 'B', t: 'B. The person has a gold ring.' },
+                { k: 'C', t: 'C. The person has a black phone.' }
+              ],
+              ans: 'A',
+              wrong: 'Look closely at Evidence B again — the key detail on the wrist is a silver watch, not a ring or a phone.'
+            },
+            {
+              q: '2. What does the receipt show?',
+              opts: [
+                { k: 'A', t: 'A. A restaurant called Blue Moon at 7:30 p.m.' },
+                { k: 'B', t: 'B. A restaurant called Blue Moon at 8:30 p.m.' },
+                { k: 'C', t: 'C. A restaurant called Golden Crown at 8:30 p.m.' }
+              ],
+              ans: 'B',
+              wrong: 'Check Evidence C carefully — the restaurant is Blue Moon and the time printed is 8:30 p.m.'
+            },
+            {
+              q: '3. What does the note tell us?',
+              opts: [
+                { k: 'A', t: 'A. Someone stole a diamond necklace.' },
+                { k: 'B', t: 'B. Someone inside the police station is helping criminals.' },
+                { k: 'C', t: 'C. Someone is following Detective Carter.' }
+              ],
+              ans: 'B',
+              wrong: 'Re-read Evidence A — it warns about a traitor inside the police station helping criminals.'
+            }
+          ];
+
+          document.getElementById('stage').innerHTML = `
+            <div class="noir-card w-full max-w-3xl rounded-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+              <div class="border-b border-amber-500/25 pb-4">
+                <div class="text-xs font-mono-doc tracking-widest text-amber-400 uppercase">Mission 01 — Evidence Review</div>
+                <h2 class="text-2xl sm:text-3xl font-serif-noir font-bold text-stone-100 mt-1">WHAT CAN WE UNDERSTAND?</h2>
+              </div>
+
+              <div class="space-y-6" id="m1McqList">
+                ${questions.map((item, idx) => `
+                  <div class="bg-slate-900/70 border border-stone-700/70 rounded-xl p-4 space-y-3" id="m1q_${idx}">
+                    <div class="font-semibold text-stone-100">${item.q}</div>
+                    <div class="grid grid-cols-1 gap-2">
+                      ${item.opts.map(o => `
+                        <button onclick="Scenes.checkM1Mcq(${idx}, '${o.k}', '${item.ans}', \`${item.wrong}\`)"
+                          class="text-left px-4 py-2.5 rounded-lg border text-sm transition ${State.m1.mcqDone[idx] && o.k === item.ans ? 'bg-emerald-900/60 border-emerald-400 text-emerald-100' : 'bg-slate-800/70 border-stone-700 hover:border-amber-400/70 text-stone-200'}">
+                          ${o.t}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div id="m1q_fb_${idx}" class="text-xs min-h-[16px]">
+                      ${State.m1.mcqDone[idx] ? '<span class="text-emerald-400 font-semibold">✓ Correct!</span>' : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex justify-end">
+                <button id="btnM1McqNext" onclick="State.m1.officeStep='carter1'; Game.save(); Scenes.renderM1Office();"
+                  class="btn-noir px-7 py-3 rounded-xl text-sm uppercase ${State.m1.mcqDone.every(Boolean) ? '' : 'hidden'}">
+                  Continue →
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (step === 'carter1') {
+          this.renderCarterMessage(
+            "Good work. We have a time, a place and a possible clue. Now we need to speak to the people connected to this case.",
+            "Formulate First Theory →",
+            () => { State.m1.officeStep = 'theory'; Game.save(); Scenes.renderM1Office(); }
+          );
+        } else if (step === 'theory') {
+          document.getElementById('stage').innerHTML = `
+            <div class="noir-card w-full max-w-2xl rounded-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+              <div class="border-b border-amber-500/25 pb-4">
+                <div class="text-xs font-mono-doc tracking-widest text-amber-400 uppercase">Mission 01 — Case Summary</div>
+                <h2 class="text-2xl sm:text-3xl font-serif-noir font-bold text-stone-100 mt-1">DETECTIVE'S FIRST THEORY</h2>
+                <p class="text-sm text-stone-400 mt-1">Complete the three key facts from the evidence.</p>
+              </div>
+
+              <div class="space-y-4 font-typewriter text-base sm:text-lg text-stone-100">
+                <div class="bg-slate-900/70 p-4 rounded-xl border border-stone-700">
+                  1. The watch is
+                  <input id="th1" type="text" placeholder="..." class="bg-black/60 border-b-2 border-amber-400 px-2 py-1 text-amber-300 focus:outline-none w-36 mx-1" />.
+                </div>
+                <div class="bg-slate-900/70 p-4 rounded-xl border border-stone-700">
+                  2. The restaurant receipt shows
+                  <input id="th2" type="text" placeholder="..." class="bg-black/60 border-b-2 border-amber-400 px-2 py-1 text-amber-300 focus:outline-none w-36 mx-1" />.
+                </div>
+                <div class="bg-slate-900/70 p-4 rounded-xl border border-stone-700">
+                  3. Someone inside the
+                  <input id="th3" type="text" placeholder="..." class="bg-black/60 border-b-2 border-amber-400 px-2 py-1 text-amber-300 focus:outline-none w-40 mx-1" />
+                  is helping criminals.
+                </div>
+              </div>
+
+              <div id="theoryFeedback" class="text-sm min-h-[24px]"></div>
+
+              <div class="flex flex-wrap gap-3 justify-end">
+                <button onclick="Scenes.checkM1Theory()" class="btn-noir px-7 py-3 rounded-xl text-sm uppercase">Check Theory</button>
+              </div>
+            </div>
+          `;
+        } else if (step === 'carter2') {
+          this.renderCarterMessage(
+            "Good work, detective. We have our first clues. Let's find out what the witnesses know.",
+            "Start Mission 02: Four Suspects →",
+            () => Game.goTo('m2_hub')
+          );
+        }
+      },
+
+      checkM1Mcq(idx, chosen, correct, wrongMsg) {
+        const fb = document.getElementById(`m1q_fb_${idx}`);
+        if (chosen === correct) {
+          State.m1.mcqDone[idx] = true;
+          Game.save();
+          this.renderM1Office();
+        } else {
+          fb.innerHTML = `<span class="text-red-400">✗ ${wrongMsg} Try again.</span>`;
+        }
+      },
+
+      checkM1Theory() {
+        const a1 = normalizeAnswer(document.getElementById('th1').value);
+        const a2 = normalizeAnswer(document.getElementById('th2').value);
+        const a3 = normalizeAnswer(document.getElementById('th3').value);
+
+        const ok1 = a1 === 'silver';
+        const ok2 = ['8:30 p.m', '8:30 pm', '8:30', '8.30 p.m', '8.30 pm', 'half past eight'].includes(a2);
+        const ok3 = ['police', 'police station'].includes(a3);
+
+        const fb = document.getElementById('theoryFeedback');
+        if (ok1 && ok2 && ok3) {
+          fb.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Excellent deduction!</span>`;
+          setTimeout(() => {
+            State.m1.officeStep = 'carter2';
+            Game.save();
+            this.renderM1Office();
+          }, 700);
+        } else {
+          let hints = [];
+          if (!ok1) hints.push('Check the colour of the watch in Evidence B (1).');
+          if (!ok2) hints.push('Check the exact time on the Blue Moon receipt, e.g., 8:30 p.m. (2).');
+          if (!ok3) hints.push('Who has a traitor inside? Check Evidence A (3).');
+          fb.innerHTML = `<div class="text-red-400 bg-red-950/50 border border-red-500/40 rounded-lg p-3">${hints.join(' ')}</div>`;
+        }
+      },
+
+      renderCarterMessage(text, btnLabel, onContinue) {
+        document.getElementById('stage').innerHTML = `
+          <div class="noir-card max-w-2xl w-full rounded-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+            <div onclick="Typewriter.skip()" class="flex items-start gap-4 cursor-pointer" title="Click to reveal full message">
+              ${carterImgTag('w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-amber-400 shrink-0 shadow-xl')}
+              <div class="flex-1 space-y-1.5">
+                <div class="text-xs font-mono-doc tracking-widest text-amber-400 uppercase">Detective Carter — Incoming Message</div>
+                <p id="carterTyped" class="font-typewriter text-stone-100 text-base sm:text-lg leading-relaxed min-h-[72px]"></p>
+                <div class="text-[11px] text-stone-400 italic">Click message to skip typing</div>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button id="btnCarterContinue" class="btn-noir px-7 py-3 rounded-xl text-sm uppercase opacity-0 pointer-events-none transition-opacity duration-300">
+                ${btnLabel}
+              </button>
+            </div>
+          </div>
+        `;
+        const btn = document.getElementById('btnCarterContinue');
+        btn.onclick = onContinue;
+        Typewriter.run(document.getElementById('carterTyped'), text, () => {
+          btn.classList.remove('opacity-0', 'pointer-events-none');
+        });
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 02 — FOUR SUSPECTS
+         ----------------------------------------------------------------------- */
+      suspectsData: {
+        emma: {
+          id: 'emma',
+          name: 'Emma Wilson',
+          profession: 'Local Resident',
+          portrait: 'Emma/Emma portrait.jfif',
+          person: 'Emma/Emma (person).png',
+          audio: 'Emma/emma speech.mp3',
+          notes: [
+            'Emma was at home.',
+            'Her neighbour called her.',
+            'She left at about 8 o\'clock.',
+            'She returned after ten minutes.',
+            'She says she didn\'t go near Blue Moon restaurant.'
+          ],
+          timeline: { time: '8:00 p.m.', text: 'Emma says she left her flat for 10 minutes to help her neighbour.' }
+        },
+        mark: {
+          id: 'mark',
+          name: 'Mark Evans',
+          profession: 'Police Station Security Guard',
+          portrait: 'Mark/Mark portrait.jfif',
+          person: 'Mark/Mark (person).png',
+          audio: 'Mark/mark speech.mp3',
+          notes: [
+            'Mark worked at the police station.',
+            'He checked the security cameras.',
+            'He says he never left the building.',
+            'He saw Detective Carter in the corridor.',
+            'He finished work at eleven.'
+          ],
+          timeline: { time: '11:00 p.m.', text: 'Mark claims he finished work at the police station and never left.' }
+        },
+        olivia: {
+          id: 'olivia',
+          name: 'Olivia Brown',
+          profession: 'Blue Moon Restaurant Manager',
+          portrait: 'Olivia/Olivia portrait.jfif',
+          person: 'Olivia/Olivia (person).png',
+          audio: 'Olivia/olivia speech.mp3',
+          notes: [
+            'Olivia is the manager at Blue Moon.',
+            'She saw a man at about 8:30.',
+            'He ordered takeaway food.',
+            'He paid in cash.',
+            'He wore a silver watch with a dark blue face.',
+            'He looked nervous.'
+          ],
+          timeline: { time: '8:30 p.m.', text: 'Olivia saw a nervous man with a silver watch (dark blue face) at Blue Moon.' }
+        },
+        sophie: {
+          id: 'sophie',
+          name: 'Sophie Miller',
+          profession: 'Currency Exchange Clerk',
+          portrait: 'Sophia/Sophie portrait.jfif',
+          portraitFallback: 'Sophia/Sophia portrait.jfif',
+          person: 'Sophia/Sophia (person).png',
+          audio: 'Sophia/sophia speech.mp3',
+          notes: [
+            'Sophie works at a currency exchange near the station.',
+            'She saw a man just before nine.',
+            'He changed a small amount of money.',
+            'He asked if anyone was watching the street.',
+            'He wore a dark jacket.',
+            'He kept checking his phone.'
+          ],
+          timeline: { time: '8:55 p.m.', text: 'Sophie saw a nervous man in a dark jacket at the currency exchange.' }
+        }
+      },
+
+      renderM2Hub() {
+        UI.setBackground('background/detective office background.jfif', true);
+        const allDone = Object.values(State.m2.completed).every(Boolean);
+
+        document.getElementById('stage').innerHTML = `
+          <div class="w-full max-w-6xl space-y-6 animate-fade-in">
+            <div class="noir-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-mono-doc tracking-widest text-amber-400 uppercase">Mission 02 — Witness Statements</div>
+                <h2 class="text-2xl sm:text-3xl font-serif-noir font-bold text-stone-100">FOUR SUSPECT DOSSIERS</h2>
+                <p class="text-sm text-stone-400">Open each dossier, listen to the recording, complete the tasks, and add the notes to your Detective's Notebook.</p>
+              </div>
+              <div class="text-xs font-mono-doc bg-black/50 border border-amber-500/30 px-4 py-2 rounded-lg text-amber-300 shrink-0">
+                Completed: ${Object.values(State.m2.completed).filter(Boolean).length} / 4
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              ${Object.values(this.suspectsData).map(s => {
+                const done = State.m2.completed[s.id];
+                const fallbackAttr = s.portraitFallback ? `onerror="this.onerror=null;this.src='${s.portraitFallback}';"` : '';
+                return `
+                  <div onclick="Scenes.openDossier('${s.id}')"
+                    class="noir-card rounded-xl overflow-hidden cursor-pointer group hover:border-amber-400 transition-all duration-300 hover:-translate-y-1.5 flex flex-col">
+                    <div class="relative h-60 overflow-hidden bg-black">
+                      <img src="${s.portrait}" ${fallbackAttr} alt="${s.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      ${done ? `<div class="absolute top-3 right-3 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">✓ LOGGED</div>` : `<div class="absolute top-3 right-3 bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-1 rounded-full">OPEN FILE</div>`}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                      <div>
+                        <h3 class="font-serif-noir text-lg font-bold text-stone-100">${s.name}</h3>
+                        <p class="text-xs font-mono-doc text-amber-400/90 mt-0.5">${s.profession}</p>
+                      </div>
+                      <div class="mt-4 text-xs text-stone-400 group-hover:text-amber-200 transition">Click to inspect dossier →</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${allDone ? `
+              <div class="noir-card rounded-2xl p-6 max-w-2xl mx-auto animate-fade-in">
+                <div onclick="Typewriter.skip()" class="flex items-start gap-4 cursor-pointer">
+                  ${carterImgTag('w-16 h-16 rounded-full object-cover border-2 border-amber-400 shrink-0')}
+                  <div class="flex-1">
+                    <div class="text-xs font-mono-doc text-amber-400 uppercase tracking-widest">Detective Carter</div>
+                    <p id="m2CarterText" class="font-typewriter text-stone-100 mt-1 text-base"></p>
+                  </div>
+                </div>
+                <div class="flex justify-end mt-4">
+                  <button onclick="Game.goTo('m3_interrogation')" class="btn-noir px-7 py-3 rounded-xl text-sm uppercase">
+                    Proceed to Mission 03: Interrogation Room →
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        if (allDone) {
+          Typewriter.run(
+            document.getElementById('m2CarterText'),
+            "We have four testimonies now. But some details don't match. Let's speak to the suspects again."
+          );
+        }
+      },
+
+      /* Dossier Interactive Modal */
+      dossierRuntime: null,
+
+      openDossier(id) {
+        AudioManager.stopAll();
+        const s = this.suspectsData[id];
+        this.dossierRuntime = {
+          id,
+          mcq: {},
+          tf: {},
+          extra: {},
+          oliviaMatches: {},
+          oliviaSelectedLeft: null,
+          sophieOrder: [
+            'He asked if anyone was watching the street.',
+            'The man came in.',
+            'He kept checking his phone.',
+            'He changed a small amount of money.'
+          ],
+          sophieOrderChecked: false
+        };
+
+        UI.openModal(`
+          <div class="noir-card rounded-2xl overflow-hidden border border-amber-500/40">
+            <!-- Header -->
+            <div class="bg-black/70 px-6 py-4 flex items-center justify-between border-b border-amber-500/25">
+              <div class="flex items-center gap-4">
+                <img src="${s.portrait}" ${s.portraitFallback ? `onerror="this.onerror=null;this.src='${s.portraitFallback}';"` : ''} alt="${s.name}" class="w-14 h-14 rounded-full object-cover border-2 border-amber-400" />
+                <div>
+                  <h3 class="font-serif-noir text-xl font-bold text-stone-100">${s.name}</h3>
+                  <div class="text-xs font-mono-doc text-amber-400">${s.profession}</div>
+                </div>
+              </div>
+              <button onclick="AudioManager.stopAll(); UI.closeModal();" class="text-stone-400 hover:text-white text-2xl px-2">&times;</button>
+            </div>
+
+            <!-- Audio Player Bar (Manual Only) -->
+            <div class="bg-slate-900/90 px-6 py-4 border-b border-stone-800 flex flex-wrap items-center gap-3">
+              <button onclick="Scenes.playDossierAudio('${s.audio}')" class="btn-noir px-4 py-2 rounded-lg text-xs uppercase flex items-center gap-2">
+                ▶ PLAY RECORDING
+              </button>
+              <button onclick="Scenes.playDossierAudio('${s.audio}')" class="btn-secondary px-4 py-2 rounded-lg text-xs uppercase flex items-center gap-2">
+                ↺ REPLAY
+              </button>
+              <div class="flex-1 min-w-[160px] flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="dossierAudioBar" class="h-full bg-amber-400 w-0 transition-all duration-150"></div>
+                </div>
+                <span id="dossierAudioStatus" class="text-[11px] font-mono-doc text-stone-400">Ready</span>
+              </div>
+            </div>
+
+            <!-- Tasks Body -->
+            <div id="dossierTasks" class="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+              ${this.buildDossierTasksHTML(id)}
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-black/70 px-6 py-4 border-t border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
+              <div id="dossierGlobalFb" class="text-xs sm:text-sm text-stone-300">Complete all tasks above to unlock Detective's Notes.</div>
+              <button id="btnAddNotes" onclick="Scenes.submitDossier('${id}')" class="btn-noir px-6 py-2.5 rounded-xl text-xs sm:text-sm uppercase">
+                ADD TO DETECTIVE'S NOTES
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      playDossierAudio(src) {
+        const status = document.getElementById('dossierAudioStatus');
+        const bar = document.getElementById('dossierAudioBar');
+        if (status) status.textContent = 'Playing...';
+        AudioManager.play(src, {
+          onTimeUpdate: (cur, dur) => {
+            if (bar && dur > 0) bar.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+          },
+          onEnded: () => {
+            if (status) status.textContent = 'Finished';
+            if (bar) bar.style.width = '100%';
+          },
+          onError: () => {
+            if (status) status.textContent = 'Audio file missing';
+          }
+        });
+      },
+
+      buildDossierTasksHTML(id) {
+        if (id === 'emma') {
+          return `
+            <div class="space-y-4">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 1 — Comprehension Questions</h4>
+              ${this.renderSimpleMcq('emma_q1', '1. Where was Emma at the beginning of the evening?', ['A. At the restaurant.', 'B. At home.', 'C. At the police station.'], 'B', 'Emma says she was at home last night.')}
+              ${this.renderSimpleMcq('emma_q2', '2. Why did Emma leave her flat?', ['A. She wanted to buy food.', 'B. Her neighbour called her.', 'C. She wanted to meet a friend.'], 'B', 'Her neighbour called her and needed help.')}
+              ${this.renderSimpleMcq('emma_q3', '3. How long was Emma away?', ['A. Ten minutes.', 'B. One hour.', 'C. Two hours.'], 'A', 'She says she came back ten minutes later.')}
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 2 — True or False</h4>
+              ${this.renderTF('emma_tf1', '1. Emma wanted to watch a film.', true)}
+              ${this.renderTF('emma_tf2', '2. Her neighbour needed help.', true)}
+              ${this.renderTF('emma_tf3', '3. Emma left at nine o\'clock.', false)}
+              ${this.renderTF('emma_tf4', '4. Emma went near the restaurant.', false)}
+              ${this.renderTF('emma_tf5', '5. Emma met someone.', false)}
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 3 — Complete the Timeline</h4>
+              <div class="space-y-2.5 font-typewriter text-sm text-stone-200">
+                <div>1. Emma was at <input id="emma_b1" class="bg-black/60 border-b border-amber-400 px-2 py-0.5 text-amber-300 w-32" />.</div>
+                <div>2. Her <input id="emma_b2" class="bg-black/60 border-b border-amber-400 px-2 py-0.5 text-amber-300 w-32" /> called her.</div>
+                <div>3. She left at about <input id="emma_b3" class="bg-black/60 border-b border-amber-400 px-2 py-0.5 text-amber-300 w-28" /> o'clock.</div>
+                <div>4. She came back ten minutes <input id="emma_b4" class="bg-black/60 border-b border-amber-400 px-2 py-0.5 text-amber-300 w-28" />.</div>
+                <div>5. She says she didn't go near the <input id="emma_b5" class="bg-black/60 border-b border-amber-400 px-2 py-0.5 text-amber-300 w-36" />.</div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (id === 'mark') {
+          return `
+            <div class="space-y-4">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 1 — Comprehension Questions</h4>
+              ${this.renderSimpleMcq('mark_q1', '1. Where was Mark all evening?', ['A. At the restaurant.', 'B. At the police station.', 'C. At the hotel.'], 'B', 'Mark claims he was at the police station all evening.')}
+              ${this.renderSimpleMcq('mark_q2', '2. What did Mark check?', ['A. Security cameras.', 'B. Hotel records.', 'C. Restaurant receipts.'], 'A', 'He says he checked the security cameras.')}
+              ${this.renderSimpleMcq('mark_q3', '3. When did Mark finish work?', ['A. At nine.', 'B. At ten.', 'C. At eleven.'], 'C', 'He says he finished work at eleven.')}
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 2 — Follow-up Questions</h4>
+              <div class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-stone-200 mb-1">1. Did Mark leave the building?</label>
+                  <input id="mark_f1" placeholder="e.g. Yes, he did." class="w-full sm:w-72 bg-black/60 border border-stone-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-amber-200" />
+                </div>
+                <div>
+                  <label class="block text-stone-200 mb-1">2. Did he see Detective Carter?</label>
+                  <input id="mark_f2" placeholder="" class="w-full sm:w-72 bg-black/60 border border-stone-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-amber-200" />
+                </div>
+                <div>
+                  <label class="block text-stone-200 mb-1">3. When did he go home?</label>
+                  <input id="mark_f3" placeholder="" class="w-full sm:w-72 bg-black/60 border border-stone-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-amber-200" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 3 — True or False</h4>
+              ${this.renderTF('mark_tf1', '1. Mark worked at the police station.', true)}
+              ${this.renderTF('mark_tf2', '2. He checked the security cameras.', true)}
+              ${this.renderTF('mark_tf3', '3. He went to Blue Moon restaurant.', false)}
+              ${this.renderTF('mark_tf4', '4. He left the building for dinner.', false)}
+              ${this.renderTF('mark_tf5', '5. He saw Detective Carter.', true)}
+            </div>
+          `;
+        }
+
+        if (id === 'olivia') {
+          const leftItems = ['Time', 'Order', 'Payment', 'Watch', 'Behaviour'];
+          const rightItems = [
+            { k: 'Payment', t: 'Paid in cash.' },
+            { k: 'Watch', t: 'Had a silver watch with a dark blue face.' },
+            { k: 'Time', t: 'Came in at 8:30.' },
+            { k: 'Behaviour', t: 'Looked nervous.' },
+            { k: 'Order', t: 'Ordered takeaway food.' }
+          ];
+          return `
+            <div class="space-y-4">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 1 — Comprehension Questions</h4>
+              ${this.renderSimpleMcq('oli_q1', '1. Where does Olivia work?', ['A. At a hotel.', 'B. At a restaurant.', 'C. At a currency exchange.'], 'B', 'Olivia works at the Blue Moon restaurant.')}
+              ${this.renderSimpleMcq('oli_q2', '2. When did the man arrive?', ['A. At seven.', 'B. At half past eight.', 'C. At nine.'], 'B', 'She says he came in at about half past eight.')}
+              ${this.renderSimpleMcq('oli_q3', '3. What did the man order?', ['A. Takeaway food.', 'B. A drink.', 'C. A table for two.'], 'A', 'He ordered takeaway food.')}
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 2 — More Details</h4>
+              ${this.renderSimpleMcq('oli_q4', '1. How did the man pay?', ['A. By card.', 'B. In cash.', 'C. By phone.'], 'B', 'He paid in cash.')}
+              ${this.renderSimpleMcq('oli_q5', '2. What did his watch look like?', ['A. Gold with a black face.', 'B. Silver with a dark blue face.', 'C. Black with a white face.'], 'B', 'It was silver, with a dark blue face.')}
+              ${this.renderSimpleMcq('oli_q6', '3. How did the man look?', ['A. Happy.', 'B. Angry.', 'C. Nervous.'], 'C', 'Olivia says he looked nervous all evening.')}
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 3 — Matching (Drag or Click to Pair)</h4>
+              <p class="text-xs text-stone-400">Click a category on the left, then click its matching detail on the right (or drag left onto right).</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  ${leftItems.map(l => `
+                    <div id="oli_L_${l}" draggable="true"
+                      ondragstart="Scenes.oliviaDragStart(event, '${l}')"
+                      onclick="Scenes.oliviaSelectLeft('${l}')"
+                      class="px-3 py-2 rounded-lg border border-stone-700 bg-slate-800/80 text-sm font-semibold cursor-pointer hover:border-amber-400 transition">
+                      ${l}
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="space-y-2">
+                  ${rightItems.map(r => `
+                    <div id="oli_R_${r.k}"
+                      ondragover="event.preventDefault()"
+                      ondrop="Scenes.oliviaDrop(event, '${r.k}')"
+                      onclick="Scenes.oliviaSelectRight('${r.k}')"
+                      class="px-3 py-2 rounded-lg border border-stone-700 bg-slate-900/80 text-sm cursor-pointer hover:border-amber-400 transition">
+                      ${r.t}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div id="oliMatchFb" class="text-xs min-h-[16px]"></div>
+            </div>
+          `;
+        }
+
+        if (id === 'sophie') {
+          return `
+            <div class="space-y-4">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 1 — Comprehension Questions</h4>
+              ${this.renderSimpleMcq('sop_q1', '1. Where does Sophie work?', ['A. At a restaurant.', 'B. At a currency exchange.', 'C. At a hotel.'], 'B', 'Sophie works at the currency exchange near the station.')}
+              ${this.renderSimpleMcq('sop_q2', '2. When did the man arrive?', ['A. Just after eight.', 'B. Just before nine.', 'C. At ten.'], 'B', 'She says he came in just before nine.')}
+              ${this.renderSimpleMcq('sop_q3', '3. What did the man ask?', ['A. If the station was open.', 'B. If anyone was watching the street.', 'C. If he could use a phone.'], 'B', 'He asked if anyone was watching the street.')}
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 2 — More Details</h4>
+              ${this.renderSimpleMcq('sop_q4', '1. How much money did he change?', ['A. A small amount.', 'B. A large amount.', 'C. No money.'], 'A', 'He changed a small amount of money.')}
+              ${this.renderSimpleMcq('sop_q5', '2. What was he wearing?', ['A. A light shirt.', 'B. A black coat.', 'C. A dark jacket.'], 'C', 'He wore a dark jacket.')}
+              ${this.renderSimpleMcq('sop_q6', '3. What did he keep doing?', ['A. Looking at his watch.', 'B. Checking his phone.', 'C. Talking to people.'], 'B', 'He kept checking his phone every few seconds.')}
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-stone-800">
+              <h4 class="font-mono-doc text-amber-400 text-xs uppercase tracking-widest">Part 3 — Put the Events in Order (1 to 4)</h4>
+              <p class="text-xs text-stone-400">Use the ▲ / ▼ buttons (or drag items) to arrange the events in the exact order they happened.</p>
+              <div id="sophieOrderList" class="space-y-2">
+                ${this.renderSophieOrderItems()}
+              </div>
+            </div>
+          `;
+        }
+        return '';
+      },
+
+      renderSimpleMcq(key, q, opts, ans, hint) {
+        return `
+          <div class="bg-slate-900/70 border border-stone-800 rounded-xl p-3.5 space-y-2">
+            <div class="text-sm font-semibold text-stone-100">${q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${opts.map(o => {
+                const letter = o.charAt(0);
+                return `
+                  <button id="btn_${key}_${letter}" onclick="Scenes.handleDossierMcq('${key}', '${letter}', '${ans}', \`${hint}\`)"
+                    class="text-left px-3 py-2 rounded-lg border border-stone-700 bg-slate-800/70 hover:border-amber-400 text-xs sm:text-sm text-stone-200 transition">
+                    ${o}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div id="fb_${key}" class="text-xs min-h-[14px]"></div>
+          </div>
+        `;
+      },
+
+      handleDossierMcq(key, chosen, ans, hint) {
+        const fb = document.getElementById('fb_' + key);
+        ['A', 'B', 'C'].forEach(l => {
+          const b = document.getElementById(`btn_${key}_${l}`);
+          if (b) b.className = 'text-left px-3 py-2 rounded-lg border border-stone-700 bg-slate-800/70 hover:border-amber-400 text-xs sm:text-sm text-stone-200 transition';
+        });
+        const activeBtn = document.getElementById(`btn_${key}_${chosen}`);
+        if (chosen === ans) {
+          this.dossierRuntime.mcq[key] = true;
+          if (activeBtn) activeBtn.className = 'text-left px-3 py-2 rounded-lg border border-emerald-400 bg-emerald-900/60 text-emerald-100 text-xs sm:text-sm font-semibold';
+          fb.innerHTML = `<span class="text-emerald-400">✓ Correct!</span>`;
+        } else {
+          this.dossierRuntime.mcq[key] = false;
+          if (activeBtn) activeBtn.className = 'text-left px-3 py-2 rounded-lg border border-red-500 bg-red-950/60 text-red-200 text-xs sm:text-sm';
+          fb.innerHTML = `<span class="text-red-400">✗ ${hint} Try again.</span>`;
+        }
+      },
+
+      renderTF(key, stmt, ans) {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-stone-800 rounded-lg px-3.5 py-2.5">
+            <span class="text-sm text-stone-200">${stmt}</span>
+            <div class="flex items-center gap-2">
+              <button id="tf_${key}_T" onclick="Scenes.handleDossierTF('${key}', true, ${ans})" class="px-3 py-1 rounded border border-stone-600 text-xs font-bold hover:border-amber-400">TRUE</button>
+              <button id="tf_${key}_F" onclick="Scenes.handleDossierTF('${key}', false, ${ans})" class="px-3 py-1 rounded border border-stone-600 text-xs font-bold hover:border-amber-400">FALSE</button>
+              <span id="fb_${key}" class="text-xs w-5 text-center"></span>
+            </div>
+          </div>
+        `;
+      },
+
+      handleDossierTF(key, chosen, ans) {
+        const bT = document.getElementById(`tf_${key}_T`);
+        const bF = document.getElementById(`tf_${key}_F`);
+        const fb = document.getElementById(`fb_${key}`);
+        bT.className = 'px-3 py-1 rounded border border-stone-600 text-xs font-bold hover:border-amber-400';
+        bF.className = 'px-3 py-1 rounded border border-stone-600 text-xs font-bold hover:border-amber-400';
+
+        const target = chosen ? bT : bF;
+        if (chosen === ans) {
+          this.dossierRuntime.tf[key] = true;
+          target.className = 'px-3 py-1 rounded border border-emerald-400 bg-emerald-900/70 text-emerald-100 text-xs font-bold';
+          fb.innerHTML = '<span class="text-emerald-400">✓</span>';
+        } else {
+          this.dossierRuntime.tf[key] = false;
+          target.className = 'px-3 py-1 rounded border border-red-500 bg-red-950/70 text-red-200 text-xs font-bold';
+          fb.innerHTML = '<span class="text-red-400">✗</span>';
+        }
+      },
+
+      /* Olivia Matching */
+      oliviaDragStart(e, key) {
+        e.dataTransfer.setData('text/plain', key);
+        this.oliviaSelectLeft(key);
+      },
+      oliviaSelectLeft(key) {
+        if (this.dossierRuntime.oliviaMatches[key]) return;
+        this.dossierRuntime.oliviaSelectedLeft = key;
+        ['Time', 'Order', 'Payment', 'Watch', 'Behaviour'].forEach(l => {
+          const el = document.getElementById('oli_L_' + l);
+          if (!el || this.dossierRuntime.oliviaMatches[l]) return;
+          el.className = l === key
+            ? 'px-3 py-2 rounded-lg border-2 border-amber-400 bg-amber-900/40 text-amber-200 text-sm font-semibold cursor-pointer'
+            : 'px-3 py-2 rounded-lg border border-stone-700 bg-slate-800/80 text-sm font-semibold cursor-pointer hover:border-amber-400 transition';
+        });
+      },
+      oliviaDrop(e, rightKey) {
+        e.preventDefault();
+        const leftKey = e.dataTransfer.getData('text/plain') || this.dossierRuntime.oliviaSelectedLeft;
+        if (leftKey) this.tryOliviaPair(leftKey, rightKey);
+      },
+      oliviaSelectRight(rightKey) {
+        if (!this.dossierRuntime.oliviaSelectedLeft) return;
+        this.tryOliviaPair(this.dossierRuntime.oliviaSelectedLeft, rightKey);
+      },
+      tryOliviaPair(leftKey, rightKey) {
+        const fb = document.getElementById('oliMatchFb');
+        if (leftKey === rightKey) {
+          this.dossierRuntime.oliviaMatches[leftKey] = true;
+          this.dossierRuntime.oliviaSelectedLeft = null;
+          const elL = document.getElementById('oli_L_' + leftKey);
+          const elR = document.getElementById('oli_R_' + rightKey);
+          if (elL) elL.className = 'px-3 py-2 rounded-lg border border-emerald-500 bg-emerald-950/70 text-emerald-300 text-sm font-semibold';
+          if (elR) elR.className = 'px-3 py-2 rounded-lg border border-emerald-500 bg-emerald-950/70 text-emerald-300 text-sm';
+          fb.innerHTML = `<span class="text-emerald-400">✓ Matched: ${leftKey}!</span>`;
+        } else {
+          fb.innerHTML = `<span class="text-red-400">✗ That detail does not match "${leftKey}". Try again.</span>`;
+        }
+      },
+
+      /* Sophie Ordering */
+      renderSophieOrderItems() {
+        return this.dossierRuntime.sophieOrder.map((text, idx) => `
+          <div class="flex items-center justify-between gap-3 bg-slate-900/80 border border-stone-700 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <span class="text-sm text-stone-200">${text}</span>
+            </div>
+            <div class="flex gap-1">
+              <button onclick="Scenes.moveSophieOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs">▲</button>
+              <button onclick="Scenes.moveSophieOrder(${idx}, 1)" ${idx === 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs">▼</button>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      moveSophieOrder(idx, dir) {
+        const arr = this.dossierRuntime.sophieOrder;
+        const target = idx + dir;
+        if (target < 0 || target >= arr.length) return;
+        [arr[idx], arr[target]] = [arr[target], arr[idx]];
+        document.getElementById('sophieOrderList').innerHTML = this.renderSophieOrderItems();
+      },
+
+      submitDossier(id) {
+        const fb = document.getElementById('dossierGlobalFb');
+        const rt = this.dossierRuntime;
+
+        if (id === 'emma') {
+          const mcqsOk = ['emma_q1', 'emma_q2', 'emma_q3'].every(k => rt.mcq[k]);
+          const tfsOk = ['emma_tf1', 'emma_tf2', 'emma_tf3', 'emma_tf4', 'emma_tf5'].every(k => rt.tf[k]);
+          const b1 = normalizeAnswer(document.getElementById('emma_b1').value) === 'home';
+          const b2 = ['neighbour', 'neighbor'].includes(normalizeAnswer(document.getElementById('emma_b2').value));
+          const b3 = ['eight', '8'].includes(normalizeAnswer(document.getElementById('emma_b3').value));
+          const b4 = normalizeAnswer(document.getElementById('emma_b4').value) === 'later';
+          const b5 = normalizeAnswer(document.getElementById('emma_b5').value) === 'restaurant';
+
+          if (!mcqsOk || !tfsOk || !(b1 && b2 && b3 && b4 && b5)) {
+            fb.innerHTML = `<span class="text-red-400">Please complete all questions, True/False items, and Timeline blanks accurately before adding notes.</span>`;
+            return;
+          }
+        } else if (id === 'mark') {
+          const mcqsOk = ['mark_q1', 'mark_q2', 'mark_q3'].every(k => rt.mcq[k]);
+          const tfsOk = ['mark_tf1', 'mark_tf2', 'mark_tf3', 'mark_tf4', 'mark_tf5'].every(k => rt.tf[k]);
+          const f1 = normalizeAnswer(document.getElementById('mark_f1').value);
+          const f2 = normalizeAnswer(document.getElementById('mark_f2').value);
+          const f3 = normalizeAnswer(document.getElementById('mark_f3').value);
+          const f1Ok = f1.startsWith('no');
+          const f2Ok = f2.startsWith('yes');
+          const f3Ok = f3.includes('eleven') || f3.includes('11');
+
+          if (!mcqsOk || !tfsOk || !(f1Ok && f2Ok && f3Ok)) {
+            fb.innerHTML = `<span class="text-red-400">Please check all Comprehension, Follow-up, and True/False answers before adding notes.</span>`;
+            return;
+          }
+        } else if (id === 'olivia') {
+          const mcqsOk = ['oli_q1', 'oli_q2', 'oli_q3', 'oli_q4', 'oli_q5', 'oli_q6'].every(k => rt.mcq[k]);
+          const matchOk = Object.keys(rt.oliviaMatches).length === 5;
+          if (!mcqsOk || !matchOk) {
+            fb.innerHTML = `<span class="text-red-400">Please answer all questions and match all 5 pairs before adding notes.</span>`;
+            return;
+          }
+        } else if (id === 'sophie') {
+          const mcqsOk = ['sop_q1', 'sop_q2', 'sop_q3', 'sop_q4', 'sop_q5', 'sop_q6'].every(k => rt.mcq[k]);
+          const expected = [
+            'The man came in.',
+            'He changed a small amount of money.',
+            'He asked if anyone was watching the street.',
+            'He kept checking his phone.'
+          ];
+          const orderOk = expected.every((t, i) => rt.sophieOrder[i] === t);
+          if (!mcqsOk || !orderOk) {
+            fb.innerHTML = `<span class="text-red-400">Please complete all questions and put the 4 events in the correct chronological order.</span>`;
+            return;
+          }
+        }
+
+        // Success! Save notes
+        const s = this.suspectsData[id];
+        State.m2.completed[id] = true;
+        Game.addNotebookSuspect(s.name, s.notes);
+        Game.addNotebookTimeline(s.timeline.time, s.timeline.text);
+        if (id === 'olivia') {
+          Game.addNotebookEvidence('watch_match', 'NEW CLUE: WATCH MATCH', 'Olivia described a silver watch with a dark blue face — matching the photograph in Evidence B!');
+          UI.toast('NEW CLUE: WATCH MATCH', 'Olivia\'s description matches the silver watch from Evidence B!');
+        } else {
+          UI.toast('NOTES UPDATED', `${s.name}'s statement has been added to Detective's Notebook.`);
+        }
+        Game.save();
+        AudioManager.stopAll();
+        UI.closeModal();
+        this.renderM2Hub();
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 03 — THE INTERROGATION ROOM
+         ----------------------------------------------------------------------- */
+      interrogationScript: [
+        {
+          id: 'emma',
+          name: 'Emma Wilson',
+          person: 'Emma/Emma (person).png',
+          portrait: 'Emma/Emma portrait.jfif',
+          questions: [
+            {
+              q: 'How long were you away from home?',
+              opts: ['A. About ten minutes.', 'B. About one hour.', 'C. About two hours.'],
+              ans: 'A',
+              reply: 'Only ten minutes. My neighbour needed help, so I went to see her.',
+              wrong: 'Check your Detective\'s Notebook — how long did Emma say she was away?'
+            },
+            {
+              q: 'Did you go to Blue Moon?',
+              opts: ['A. Yes, I did.', 'B. No, I didn\'t.', 'C. I don\'t remember.'],
+              ans: 'B',
+              reply: 'No, I didn\'t. I told you, I stayed away from the restaurant.',
+              wrong: 'Emma insisted she never went near the restaurant.'
+            },
+            {
+              q: 'Can anyone confirm your story?',
+              opts: ['A. My neighbour.', 'B. My friend.', 'C. Nobody.'],
+              ans: 'A',
+              reply: 'My neighbour called me. She can tell you I was helping her.',
+              wrong: 'Remember who called Emma for help.'
+            }
+          ],
+          carterEnd: "Emma's story may be true. Her neighbour could confirm her alibi. Let's speak to the next person."
+        },
+        {
+          id: 'mark',
+          name: 'Mark Evans',
+          person: 'Mark/Mark (person).png',
+          portrait: 'Mark/Mark portrait.jfif',
+          questions: [
+            {
+              q: 'Did you leave the police station?',
+              opts: ['A. Yes, I did.', 'B. No, I didn\'t.', 'C. I don\'t remember.'],
+              ans: 'B',
+              reply: 'No. I was working all evening. I didn\'t leave the building.',
+              wrong: 'Mark claims he stayed inside the police station all evening.'
+            },
+            {
+              q: 'Did you see anyone near the security office?',
+              opts: ['A. Olivia.', 'B. Emma.', 'C. Detective Carter.'],
+              ans: 'C',
+              reply: 'I saw Detective Carter in the corridor. He was there for a few minutes.',
+              wrong: 'Recall who Mark mentioned seeing in the corridor.'
+            },
+            {
+              q: 'Can we check the security cameras?',
+              opts: ['A. Yes, everything was recorded.', 'B. No, they were broken.', 'C. I don\'t know.'],
+              ans: 'A',
+              reply: 'Of course. I checked them myself. Everything was working normally.',
+              wrong: 'Mark insisted that he checked the cameras and everything was working.'
+            }
+          ],
+          discrepancy: 'DISCREPANCY DETECTED: Security Camera 04 has NO recording from 8:20 p.m. to 9:05 p.m. Mark claimed all cameras were working normally.',
+          carterEnd: "Interesting... Camera 04 has a 45-minute gap, even though Mark said everything was normal. Don't jump to conclusions yet — let's question Olivia."
+        },
+        {
+          id: 'olivia',
+          name: 'Olivia Brown',
+          person: 'Olivia/Olivia (person).png',
+          portrait: 'Olivia/Olivia portrait.jfif',
+          questions: [
+            {
+              q: 'Did you see the man\'s face?',
+              opts: ['A. Yes, clearly.', 'B. No, I didn\'t.', 'C. I don\'t remember.'],
+              ans: 'B',
+              reply: 'No, I didn\'t. He was wearing a cap, and I was busy with other customers.',
+              wrong: 'Olivia did not get a clear look at his face.'
+            },
+            {
+              q: 'Did he wear a watch?',
+              opts: ['A. Yes, a silver one.', 'B. Yes, a gold one.', 'C. No, he didn\'t.'],
+              ans: 'A',
+              reply: 'Yes. It was silver, with a dark blue face. I remember it very well.',
+              wrong: 'Check your notes on the watch Olivia saw.'
+            },
+            {
+              q: 'Did he come alone?',
+              opts: ['A. Yes, he came alone.', 'B. No, he came with a friend.', 'C. I don\'t know.'],
+              ans: 'A',
+              reply: 'Yes, he came alone. He didn\'t speak to anyone.',
+              wrong: 'He ordered takeaway alone and spoke to no one.'
+            }
+          ],
+          carterEnd: "Olivia remembers the watch clearly, but she can't identify the man's face. Let's question Sophie."
+        },
+        {
+          id: 'sophie',
+          name: 'Sophie Miller',
+          person: 'Sophia/Sophia (person).png',
+          portrait: 'Sophia/Sophie portrait.jfif',
+          portraitFallback: 'Sophia/Sophia portrait.jfif',
+          questions: [
+            {
+              q: 'Did the man look nervous?',
+              opts: ['A. Yes, he did.', 'B. No, he didn\'t.', 'C. I don\'t remember.'],
+              ans: 'A',
+              reply: 'Yes. He kept looking at the door and checking his phone.',
+              wrong: 'Sophie noticed his nervous behaviour immediately.'
+            },
+            {
+              q: 'Did he ask if anyone was watching the street?',
+              opts: ['A. No, he didn\'t.', 'B. Yes, he did.', 'C. He asked about the weather.'],
+              ans: 'B',
+              reply: 'Yes. He wanted to know if anyone was watching the street.',
+              wrong: 'Remember the strange question he asked Sophie.'
+            },
+            {
+              q: 'Could you recognise him again?',
+              opts: ['A. Yes, I think so.', 'B. No, never.', 'C. I didn\'t see him.'],
+              ans: 'A',
+              reply: 'I think I could. I remember his dark jacket and his voice.',
+              wrong: 'Sophie remembers his dark jacket and his voice.'
+            }
+          ],
+          carterEnd: "Sophie may recognise the man again. We need to find more evidence."
+        }
+      ],
+
+      renderM3Interrogation() {
+        UI.setBackground('background/interrogation room background.jfif', true);
+        const sIdx = State.m3.suspectIndex;
+        const qIdx = State.m3.qIndex;
+        const suspect = this.interrogationScript[sIdx];
+
+        if (!suspect) {
+          Game.goTo('m4_computer');
+          return;
+        }
+
+        const isCarterWrap = qIdx >= suspect.questions.length;
+        const currentQ = !isCarterWrap ? suspect.questions[qIdx] : null;
+
+        document.getElementById('stage').innerHTML = `
+          <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-end animate-fade-in">
+            <!-- Suspect Standing/Seated Visual -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-end">
+              <div class="text-xs font-mono-doc tracking-widest uppercase text-amber-400 bg-black/70 border border-amber-500/30 px-3 py-1 rounded-full mb-2">
+                Interrogation ${sIdx + 1} of 4 — ${suspect.name}
+              </div>
+              <img src="${suspect.person}" alt="${suspect.name}"
+                class="max-h-[340px] sm:max-h-[440px] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)]" />
+            </div>
+
+            <!-- Dialogue & Question Panel -->
+            <div class="lg:col-span-7 noir-card rounded-2xl p-5 sm:p-6 space-y-5">
+              ${!isCarterWrap ? `
+                <div class="space-y-3">
+                  <div class="text-xs font-mono-doc text-amber-400 uppercase tracking-widest">Question ${qIdx + 1} of 3</div>
+                  <h3 class="text-lg sm:text-xl font-serif-noir font-bold text-stone-100">${currentQ.q}</h3>
+                  <div id="m3Opts" class="grid grid-cols-1 gap-2.5 pt-1">
+                    ${currentQ.opts.map(o => {
+                      const letter = o.charAt(0);
+                      return `
+                        <button onclick="Scenes.answerM3('${letter}')"
+                          class="text-left px-4 py-3 rounded-xl border border-stone-700 bg-slate-900/80 hover:border-amber-400 text-sm text-stone-100 transition">
+                          ${o}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div id="m3WrongFb" class="text-xs text-red-400 min-h-[16px]"></div>
+                </div>
+
+                <!-- Suspect Speech Box (appears after correct choice) -->
+                <div id="m3ReplyBox" class="hidden bg-black/65 border border-amber-500/35 rounded-xl p-4 cursor-pointer" onclick="Typewriter.skip()">
+                  <div class="flex items-start gap-3.5">
+                    <img src="${suspect.portrait}" ${suspect.portraitFallback ? `onerror="this.onerror=null;this.src='${suspect.portraitFallback}';"` : ''} alt="${suspect.name}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-400 shrink-0" />
+                    <div class="flex-1">
+                      <div class="text-xs font-mono-doc text-amber-400 uppercase">${suspect.name}</div>
+                      <p id="m3ReplyText" class="font-typewriter text-stone-100 text-sm sm:text-base mt-1"></p>
+                    </div>
+                  </div>
+                  <div class="flex justify-end mt-3">
+                    <button id="btnM3NextQ" onclick="event.stopPropagation(); Scenes.nextM3Step();" class="btn-noir px-5 py-2 rounded-lg text-xs uppercase">
+                      Continue →
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                ${suspect.discrepancy ? `
+                  <div class="bg-red-950/80 border-2 border-red-500 rounded-xl p-4 space-y-1 animate-fade-in">
+                    <div class="text-xs font-mono-doc font-bold tracking-widest text-red-300 uppercase">⚠ NEW EVIDENCE — CAMERA LOG</div>
+                    <p class="text-sm text-red-100 font-semibold">${suspect.discrepancy}</p>
+                  </div>
+                ` : ''}
+
+                <div class="bg-black/65 border border-amber-500/35 rounded-xl p-4 cursor-pointer" onclick="Typewriter.skip()">
+                  <div class="flex items-start gap-3.5">
+                    ${carterImgTag('w-14 h-14 rounded-full object-cover border-2 border-amber-400 shrink-0')}
+                    <div class="flex-1">
+                      <div class="text-xs font-mono-doc text-amber-400 uppercase">Detective Carter</div>
+                      <p id="m3CarterEndText" class="font-typewriter text-stone-100 text-sm sm:text-base mt-1"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex justify-end">
+                  <button onclick="Scenes.nextM3Suspect()" class="btn-noir px-6 py-3 rounded-xl text-sm uppercase">
+                    ${sIdx < 3 ? 'Next Suspect →' : 'Proceed to Mission 04: The Hidden Code →'}
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        if (isCarterWrap) {
+          if (suspect.id === 'mark') {
+            Game.addNotebookEvidence('cam04_gap', 'Security Camera 04 Gap', 'No video recording from 8:20 p.m. to 9:05 p.m., contradicting Mark\'s claim that all cameras worked normally.');
+            Game.addNotebookTimeline('8:20 – 9:05 p.m.', 'Security Camera 04 has no recording.');
+          }
+          Typewriter.run(document.getElementById('m3CarterEndText'), suspect.carterEnd);
+        }
+      },
+
+      answerM3(letter) {
+        const suspect = this.interrogationScript[State.m3.suspectIndex];
+        const q = suspect.questions[State.m3.qIndex];
+        const fb = document.getElementById('m3WrongFb');
+        if (letter === q.ans) {
+          fb.textContent = '';
+          document.getElementById('m3Opts').classList.add('pointer-events-none', 'opacity-50');
+          document.getElementById('m3ReplyBox').classList.remove('hidden');
+          Typewriter.run(document.getElementById('m3ReplyText'), q.reply);
+        } else {
+          fb.textContent = '✗ ' + q.wrong + ' Try again.';
+        }
+      },
+
+      nextM3Step() {
+        State.m3.qIndex++;
+        Game.save();
+        this.renderM3Interrogation();
+      },
+
+      nextM3Suspect() {
+        State.m3.suspectIndex++;
+        State.m3.qIndex = 0;
+        Game.save();
+        if (State.m3.suspectIndex >= this.interrogationScript.length) {
+          Game.goTo('m4_computer');
+        } else {
+          this.renderM3Interrogation();
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 04 — THE HIDDEN CODE (ON-MONITOR LIGHT SCREEN)
+         ----------------------------------------------------------------------- */
+      m4HintLevel: 0,
+
+      renderM4Computer() {
+        UI.setBackground(null, false);
+        const step = State.m4.computerStep;
+
+        let innerHTML = '';
+
+        if (step === 'decode') {
+          innerHTML = `
+            <div class="space-y-3.5">
+              <div class="text-xs font-mono-doc font-bold text-slate-700 tracking-widest uppercase">▸ SECURITY REPORT — ENCRYPTED STRING</div>
+              <p class="font-mono-doc text-xs sm:text-sm text-slate-900 bg-slate-200/75 border border-slate-400/70 p-3 rounded-lg">
+                "We found a hidden message in the security report. It may show where the inside man met the criminals. Decode it."
+              </p>
+
+              <div class="text-xs font-mono-doc font-bold text-emerald-900 bg-emerald-100/90 border border-emerald-500/60 px-3 py-2 rounded-lg">
+                CIPHER RULE: A = 1, B = 2, C = 3 ... Z = 26
+              </div>
+
+              <!-- Code 1 -->
+              <div class="space-y-2 bg-white/75 p-3 rounded-xl border border-slate-300 shadow-sm">
+                <div class="text-xs font-mono-doc font-bold text-slate-700">CODE 1: <span class="text-slate-950 font-bold tracking-widest">13 – 05 – 05 – 20</span></div>
+                <div class="flex gap-2">
+                  ${[0,1,2,3].map(i => `<input id="c1_${i}" maxlength="1" class="w-9 h-10 text-center uppercase font-mono-doc text-base font-bold bg-white border-2 border-slate-400 rounded text-slate-900 focus:outline-none focus:border-blue-700" oninput="if(this.value && this.nextElementSibling) this.nextElementSibling.focus()" />`).join('')}
+                </div>
+              </div>
+
+              <!-- Code 2 -->
+              <div class="space-y-2 bg-white/75 p-3 rounded-xl border border-slate-300 shadow-sm">
+                <div class="text-xs font-mono-doc font-bold text-slate-700">CODE 2: <span class="text-slate-950 font-bold tracking-widest">13–05 &nbsp;/&nbsp; 01–20 &nbsp;/&nbsp; 14–09–14–05</span></div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <div class="flex gap-1.5">
+                    ${[0,1].map(i => `<input id="c2a_${i}" maxlength="1" class="w-9 h-10 text-center uppercase font-mono-doc text-base font-bold bg-white border-2 border-slate-400 rounded text-slate-900 focus:outline-none focus:border-blue-700" />`).join('')}
+                  </div>
+                  <span class="text-slate-500 font-bold">/</span>
+                  <div class="flex gap-1.5">
+                    ${[0,1].map(i => `<input id="c2b_${i}" maxlength="1" class="w-9 h-10 text-center uppercase font-mono-doc text-base font-bold bg-white border-2 border-slate-400 rounded text-slate-900 focus:outline-none focus:border-blue-700" />`).join('')}
+                  </div>
+                  <span class="text-slate-500 font-bold">/</span>
+                  <div class="flex gap-1.5">
+                    ${[0,1,2,3].map(i => `<input id="c2c_${i}" maxlength="1" class="w-9 h-10 text-center uppercase font-mono-doc text-base font-bold bg-white border-2 border-slate-400 rounded text-slate-900 focus:outline-none focus:border-blue-700" />`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div id="decodeFb" class="text-xs font-mono-doc font-semibold min-h-[18px]"></div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="Scenes.checkM4Decode()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold px-5 py-2 rounded-lg text-xs uppercase tracking-wider shadow">CHECK</button>
+                <button onclick="Scenes.hintM4Decode()" class="bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-400 font-semibold px-4 py-2 rounded-lg text-xs uppercase">HINT</button>
+                <button onclick="Scenes.retryM4Decode()" class="bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-400 font-semibold px-4 py-2 rounded-lg text-xs uppercase">RETRY</button>
+              </div>
+            </div>
+          `;
+        } else if (step === 'where') {
+          innerHTML = `
+            <div class="space-y-4">
+              <div class="text-xs font-mono-doc font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-400 px-3 py-1.5 rounded">✓ DECODED MESSAGE: "MEET ME AT NINE"</div>
+              <h3 class="text-lg font-serif-noir font-bold text-slate-900">Task 2 — Where Is the Meeting?</h3>
+              <p class="font-mono-doc text-sm text-slate-900 bg-white/80 p-3.5 rounded-lg border border-slate-300">
+                "The meeting was not at the police station. The place had rooms for guests. People could book a room for one night."
+              </p>
+              <div class="grid grid-cols-1 gap-2.5">
+                <button onclick="Scenes.checkM4Where('A')" class="text-left px-4 py-2.5 rounded-lg bg-white/85 border border-slate-400 hover:border-blue-700 hover:bg-blue-50 text-sm font-medium text-slate-900 transition">A. Restaurant.</button>
+                <button onclick="Scenes.checkM4Where('B')" class="text-left px-4 py-2.5 rounded-lg bg-white/85 border border-slate-400 hover:border-blue-700 hover:bg-blue-50 text-sm font-medium text-slate-900 transition">B. Hotel.</button>
+                <button onclick="Scenes.checkM4Where('C')" class="text-left px-4 py-2.5 rounded-lg bg-white/85 border border-slate-400 hover:border-blue-700 hover:bg-blue-50 text-sm font-medium text-slate-900 transition">C. Currency exchange.</button>
+              </div>
+              <div id="whereFb" class="text-xs font-mono-doc font-semibold text-red-700 min-h-[16px]"></div>
+            </div>
+          `;
+        } else if (step === 'hotel_btn') {
+          innerHTML = `
+            <div class="text-center space-y-5 py-8">
+              <div class="inline-block text-xs font-mono-doc font-bold text-emerald-900 bg-emerald-100 border border-emerald-500 px-3 py-1 rounded uppercase tracking-widest">✓ Location Identified: Local Hotel</div>
+              <p class="font-mono-doc text-sm text-slate-800 max-w-md mx-auto">Access the nearby hotel guest registry to search for a suspicious booking around 9:00 p.m.</p>
+              <button onclick="State.m4.computerStep='hotel_db'; Game.save(); Scenes.renderM4Computer();" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold px-8 py-3.5 rounded-xl text-sm uppercase tracking-wider shadow-lg">
+                HOTEL NIGHT STAR
+              </button>
+            </div>
+          `;
+        } else if (step === 'hotel_db') {
+          const names = [
+            'Daniel Brooks', 'Clara Reed', 'Robert Shaw', 'Hannah Cole',
+            'Evark Mans', 'Megan Foster', 'Victor Lane', 'Sarah Jenkins'
+          ];
+          innerHTML = `
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-mono-doc font-bold text-slate-800 uppercase tracking-widest">HOTEL NIGHT STAR — GUEST REGISTRY</div>
+                <span class="text-[11px] font-mono-doc text-slate-600">Select a guest to inspect</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${names.map(n => `
+                  <button onclick="Scenes.inspectHotelGuest('${n}')"
+                    class="text-left px-3 py-2 rounded bg-white/85 border border-slate-400 hover:border-blue-700 hover:bg-blue-50 font-mono-doc text-xs font-semibold text-slate-900 transition">
+                    ▸ ${n}
+                  </button>
+                `).join('')}
+              </div>
+              <div id="hotelRecordBox" class="min-h-[100px] bg-white/85 border border-slate-400 rounded-xl p-4 font-mono-doc text-xs sm:text-sm text-slate-900">
+                <span class="text-slate-500">Click a guest name above to search the database...</span>
+              </div>
+            </div>
+          `;
+        } else if (step === 'hotel_q') {
+          innerHTML = `
+            <div class="space-y-3.5">
+              <div class="text-xs font-mono-doc font-bold text-slate-800 uppercase tracking-widest">Task 4 — Hotel Record Questions</div>
+              ${this.renderM4HotelQ(1, '1. What is the name of the hotel?', ['A. Blue Moon.', 'B. Night Star.', 'C. Golden Crown.'], 'B')}
+              ${this.renderM4HotelQ(2, '2. Which room did Evark Mans book?', ['A. Room 02.', 'B. Room 04.', 'C. Room 09.'], 'B')}
+              ${this.renderM4HotelQ(3, '3. What time was the meeting?', ['A. 8:30 p.m.', 'B. 8:45 p.m.', 'C. 9:00 p.m.'], 'C')}
+              <div id="m4HotelQNext" class="hidden flex justify-end pt-2">
+                <button onclick="Game.goTo('m4_board')" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow">
+                  Open Investigation Board →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        document.getElementById('stage').innerHTML = `
+          <div class="monitor-stage animate-fade-in">
+            <img src="background/computer screen background.jfif" alt="Police Computer Monitor" class="monitor-bg-img" />
+            <div class="monitor-viewport">
+              <div class="flex items-center justify-between border-b-2 border-slate-400/70 pb-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                  <span class="ml-1 text-[11px] font-mono-doc font-bold text-slate-700">POLICE_SYS // TERMINAL_04</span>
+                </div>
+                <span class="text-[11px] font-mono-doc font-bold text-emerald-700">ONLINE</span>
+              </div>
+              ${innerHTML}
+            </div>
+          </div>
+        `;
+      },
+
+      checkM4Decode() {
+        const w1 = [0,1,2,3].map(i => (document.getElementById('c1_'+i).value || '').toUpperCase()).join('');
+        const w2a = [0,1].map(i => (document.getElementById('c2a_'+i).value || '').toUpperCase()).join('');
+        const w2b = [0,1].map(i => (document.getElementById('c2b_'+i).value || '').toUpperCase()).join('');
+        const w2c = [0,1,2,3].map(i => (document.getElementById('c2c_'+i).value || '').toUpperCase()).join('');
+        const fb = document.getElementById('decodeFb');
+
+        if (w1 === 'MEET' && w2a === 'ME' && w2b === 'AT' && w2c === 'NINE') {
+          fb.innerHTML = `<span class="text-emerald-800 font-bold">✓ MESSAGE DECODED: MEET ME AT NINE</span>`;
+          Game.addNotebookEvidence('hidden_code', 'Decoded Security Report Message', '"MEET ME AT NINE"');
+          setTimeout(() => {
+            State.m4.computerStep = 'where';
+            Game.save();
+            this.renderM4Computer();
+          }, 900);
+        } else {
+          fb.innerHTML = `<span class="text-red-700">✗ Incorrect decoding. Remember A=1, E=5, M=13, T=20. Try again or use HINT.</span>`;
+        }
+      },
+
+      hintM4Decode() {
+        this.m4HintLevel++;
+        const fb = document.getElementById('decodeFb');
+        if (this.m4HintLevel === 1) {
+          fb.innerHTML = `<span class="text-amber-800">HINT: 13 is the 13th letter of the alphabet (M), and 05 is the 5th letter (E).</span>`;
+        } else {
+          fb.innerHTML = `<span class="text-amber-800">HINT: Code 1 is a 4-letter verb starting with M (M _ _ T). Code 2 is three short words: a pronoun, a preposition, and a number.</span>`;
+        }
+      },
+
+      retryM4Decode() {
+        ['c1_0','c1_1','c1_2','c1_3','c2a_0','c2a_1','c2b_0','c2b_1','c2c_0','c2c_1','c2c_2','c2c_3'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        document.getElementById('decodeFb').textContent = '';
+      },
+
+      checkM4Where(choice) {
+        const fb = document.getElementById('whereFb');
+        if (choice === 'B') {
+          State.m4.computerStep = 'hotel_btn';
+          Game.save();
+          this.renderM4Computer();
+        } else {
+          fb.textContent = '✗ Think about a place with rooms for guests where people book a room for one night. Try again.';
+        }
+      },
+
+      inspectHotelGuest(name) {
+        const box = document.getElementById('hotelRecordBox');
+        if (name !== 'Evark Mans') {
+          box.innerHTML = `<div class="text-red-700 font-bold">NO RELEVANT RECORD FOUND.</div><div class="text-slate-600 text-xs mt-1">Keep searching the registry.</div>`;
+        } else {
+          Game.addNotebookEvidence('hotel_record', 'Hotel Night Star — Room 04', 'Guest: Evark Mans. Check-in: 8:45 p.m. Meeting: 9:00 p.m. Paid in cash. Requested room away from reception.');
+          Game.addNotebookTimeline('8:45 p.m.', 'Evark Mans checked into Room 04 at Hotel Night Star (meeting at 9:00 p.m.).');
+          box.innerHTML = `
+            <div class="text-emerald-800 font-bold mb-1">✓ RECORD FOUND — HOTEL NIGHT STAR</div>
+            <div class="text-slate-900 space-y-0.5">
+              <div><strong>Guest:</strong> Evark Mans</div>
+              <div><strong>Room:</strong> 04</div>
+              <div><strong>Check-in:</strong> 8:45 p.m.</div>
+              <div><strong>Meeting:</strong> 9:00 p.m.</div>
+              <div><strong>Payment:</strong> Cash</div>
+              <div><strong>Special request:</strong> A room away from the reception desk.</div>
+            </div>
+            <div class="mt-3 flex justify-end">
+              <button onclick="State.m4.computerStep='hotel_q'; Game.save(); Scenes.renderM4Computer();" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold px-5 py-2 rounded-lg text-xs uppercase tracking-wider">
+                Answer Record Questions →
+              </button>
+            </div>
+          `;
+        }
+      },
+
+      m4HotelAnswers: { 1: false, 2: false, 3: false },
+      renderM4HotelQ(num, q, opts, ans) {
+        return `
+          <div class="bg-white/80 border border-slate-300 rounded-xl p-3 space-y-2">
+            <div class="text-xs sm:text-sm font-bold text-slate-900">${q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${opts.map(o => {
+                const l = o.charAt(0);
+                return `<button id="hq_${num}_${l}" onclick="Scenes.checkM4HotelQ(${num}, '${l}', '${ans}')" class="text-left px-3 py-1.5 rounded bg-slate-100 border border-slate-400 hover:border-blue-700 hover:bg-blue-50 text-xs font-medium text-slate-900 transition">${o}</button>`;
+              }).join('')}
+            </div>
+            <div id="hq_fb_${num}" class="text-xs font-semibold min-h-[14px]"></div>
+          </div>
+        `;
+      },
+
+      checkM4HotelQ(num, chosen, ans) {
+        const fb = document.getElementById('hq_fb_' + num);
+        if (chosen === ans) {
+          this.m4HotelAnswers[num] = true;
+          document.getElementById(`hq_${num}_${chosen}`).className = 'text-left px-3 py-1.5 rounded bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-xs font-bold';
+          fb.innerHTML = '<span class="text-emerald-800">✓ Correct!</span>';
+          if (this.m4HotelAnswers[1] && this.m4HotelAnswers[2] && this.m4HotelAnswers[3]) {
+            document.getElementById('m4HotelQNext').classList.remove('hidden');
+          }
+        } else {
+          fb.innerHTML = '<span class="text-red-700">✗ Check the Hotel Night Star record in your Notebook and try again.</span>';
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 04 — TASK 5: INVESTIGATION BOARD (DRAG + CLICK + RED STRING)
+         ----------------------------------------------------------------------- */
+      boardSelectedFact: null,
+
+      renderM4Board() {
+        UI.setBackground('background/investigation board background.jfif', true);
+        const facts = [
+          { id: 'Mark', text: 'Works at the police station' },
+          { id: 'Olivia', text: 'Saw a man with a silver watch' },
+          { id: 'Sophie', text: 'Saw a nervous man before nine' },
+          { id: 'Emma', text: 'Was at home at eight' }
+        ];
+        const people = ['Emma', 'Mark', 'Olivia', 'Sophie'];
+        const matched = State.m4.boardMatched || [];
+
+        document.getElementById('stage').innerHTML = `
+          <div class="noir-card w-full max-w-4xl rounded-2xl p-5 sm:p-7 space-y-5 animate-fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/25 pb-3">
+              <div>
+                <div class="text-xs font-mono-doc text-amber-400 uppercase tracking-widest">Task 5 — Investigation Board</div>
+                <h2 class="text-2xl font-serif-noir font-bold text-stone-100">CONNECT THE EVIDENCE</h2>
+              </div>
+              <span class="text-xs font-mono-doc text-stone-300">Drag a fact onto a suspect, or click both to connect.</span>
+            </div>
+
+            <div id="boardArea" class="relative grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-16 py-4">
+              <!-- SVG Red String Layer -->
+              <svg id="boardSvg" class="hidden sm:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+              <!-- Facts Column -->
+              <div class="space-y-4 relative z-20">
+                ${facts.map(f => {
+                  const isDone = matched.includes(f.id);
+                  return `
+                    <div id="bf_${f.id}" draggable="${!isDone}"
+                      ondragstart="Scenes.boardDragStart(event, '${f.id}')"
+                      onclick="Scenes.boardClickFact('${f.id}')"
+                      class="paper-sheet rounded-lg p-3.5 text-sm font-typewriter cursor-pointer transition ${isDone ? 'opacity-80 ring-2 ring-emerald-500' : 'hover:scale-[1.02]'}">
+                      <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-700 mr-2"></span>
+                      ${f.text}
+                      ${isDone ? '<span class="float-right text-emerald-800 font-bold">✓</span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Suspects Column -->
+              <div class="space-y-4 relative z-20">
+                ${people.map(p => {
+                  const isDone = matched.includes(p);
+                  return `
+                    <div id="bp_${p}"
+                      ondragover="event.preventDefault()"
+                      ondrop="Scenes.boardDrop(event, '${p}')"
+                      onclick="Scenes.boardClickPerson('${p}')"
+                      class="bg-slate-900/90 border-2 ${isDone ? 'border-emerald-500 text-emerald-300' : 'border-amber-500/40 text-stone-100 hover:border-amber-400'} rounded-lg p-3.5 text-sm font-serif-noir font-bold cursor-pointer flex items-center justify-between transition">
+                      <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 mr-2"></span>${p}</span>
+                      ${isDone ? '<span class="text-xs font-mono-doc text-emerald-400">LINKED</span>' : '<span class="text-xs font-mono-doc text-stone-400">DROP / CLICK</span>'}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div id="boardFb" class="text-xs font-mono-doc min-h-[18px]"></div>
+
+            ${matched.length === 4 ? `
+              <div class="flex justify-end">
+                <button onclick="Game.goTo('m4_modals')" class="btn-noir px-7 py-3 rounded-xl text-sm uppercase">
+                  Continue to Deduction Analysis →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        setTimeout(() => this.drawBoardLines(), 50);
+      },
+
+      drawBoardLines() {
+        const svg = document.getElementById('boardSvg');
+        const area = document.getElementById('boardArea');
+        if (!svg || !area) return;
+        const rectA = area.getBoundingClientRect();
+        let lines = '';
+        (State.m4.boardMatched || []).forEach(id => {
+          const fEl = document.getElementById('bf_' + id);
+          const pEl = document.getElementById('bp_' + id);
+          if (!fEl || !pEl) return;
+          const r1 = fEl.getBoundingClientRect();
+          const r2 = pEl.getBoundingClientRect();
+          const x1 = r1.right - rectA.left;
+          const y1 = r1.top + r1.height / 2 - rectA.top;
+          const x2 = r2.left - rectA.left;
+          const y2 = r2.top + r2.height / 2 - rectA.top;
+          lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3" />`;
+        });
+        svg.innerHTML = lines;
+      },
+
+      boardDragStart(e, factId) {
+        e.dataTransfer.setData('text/plain', factId);
+        this.boardSelectedFact = factId;
+      },
+      boardClickFact(factId) {
+        if (State.m4.boardMatched.includes(factId)) return;
+        this.boardSelectedFact = factId;
+        document.getElementById('boardFb').innerHTML = `<span class="text-amber-300">Fact selected. Now click the matching suspect on the right.</span>`;
+      },
+      boardDrop(e, personId) {
+        e.preventDefault();
+        const factId = e.dataTransfer.getData('text/plain') || this.boardSelectedFact;
+        if (factId) this.tryBoardMatch(factId, personId);
+      },
+      boardClickPerson(personId) {
+        if (!this.boardSelectedFact) return;
+        this.tryBoardMatch(this.boardSelectedFact, personId);
+      },
+      tryBoardMatch(factId, personId) {
+        const fb = document.getElementById('boardFb');
+        if (factId === personId) {
+          if (!State.m4.boardMatched.includes(factId)) {
+            State.m4.boardMatched.push(factId);
+            Game.save();
+          }
+          this.boardSelectedFact = null;
+          this.renderM4Board();
+        } else {
+          fb.innerHTML = `<span class="text-red-400">✗ That fact does not belong to ${personId}. Check your Notebook and try again.</span>`;
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 04 — TASK 6: MUST / MIGHT / CAN'T
+         ----------------------------------------------------------------------- */
+      m4ModalQuestions: [
+        {
+          q: '1. Mark says he was at the police station, but the report looks suspicious.',
+          opts: ['A. He might be telling the truth.', 'B. He must be lying.', 'C. He can\'t be there.'],
+          ans: 'A',
+          wrong: 'We don\'t have 100% proof yet, so we use "might" for possibility rather than "must" or "can\'t".'
+        },
+        {
+          q: '2. The man at the restaurant had a silver watch.',
+          opts: ['A. It might be Mark.', 'B. It can\'t be Mark.', 'C. It must be Olivia.'],
+          ans: 'A',
+          wrong: 'Because we are considering a possibility, "It might be Mark" is the correct deduction.'
+        },
+        {
+          q: '3. Emma was at home, and her neighbour can confirm it.',
+          opts: ['A. She must be the main suspect.', 'B. She can\'t be the main suspect.', 'C. She might have stolen the file.'],
+          ans: 'B',
+          wrong: 'If her alibi is confirmed, it is impossible for her to be the main suspect — use "can\'t".'
+        },
+        {
+          q: '4. Someone used the police security system.',
+          opts: ['A. The inside man must have access.', 'B. The inside man can\'t work there.', 'C. The inside man might be a tourist.'],
+          ans: 'A',
+          wrong: 'Using the internal police system proves certainty — the inside man "must" have access.'
+        }
+      ],
+
+      renderM4Modals() {
+        UI.setBackground('background/investigation board background.jfif', true);
+        const idx = State.m4.modalsStep;
+
+        if (idx >= this.m4ModalQuestions.length) {
+          this.renderCarterMessage(
+            "We are getting closer. One person has access to the police system. One person has a suspicious alibi. And one person might have lied to us.",
+            "Proceed to Mission 05: The Final Accusation →",
+            () => Game.goTo('m5_docs')
+          );
+          return;
+        }
+
+        const item = this.m4ModalQuestions[idx];
+        document.getElementById('stage').innerHTML = `
+          <div class="noir-card w-full max-w-2xl rounded-2xl p-6 sm:p-8 space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-amber-500/25 pb-3">
+              <div>
+                <div class="text-xs font-mono-doc text-amber-400 uppercase tracking-widest">Task 6 — Deduction (Must / Might / Can't)</div>
+                <h2 class="text-xl font-serif-noir font-bold text-stone-100 mt-1">Statement ${idx + 1} of 4</h2>
+              </div>
+            </div>
+            <p class="text-base sm:text-lg text-stone-100 font-medium">${item.q}</p>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${item.opts.map(o => {
+                const l = o.charAt(0);
+                return `<button onclick="Scenes.checkM4Modal('${l}')" class="text-left px-4 py-3 rounded-xl bg-slate-900/80 border border-stone-700 hover:border-amber-400 text-sm text-stone-100 transition">${o}</button>`;
+              }).join('')}
+            </div>
+            <div id="m4ModalFb" class="text-xs sm:text-sm min-h-[20px]"></div>
+          </div>
+        `;
+      },
+
+      checkM4Modal(letter) {
+        const item = this.m4ModalQuestions[State.m4.modalsStep];
+        const fb = document.getElementById('m4ModalFb');
+        if (letter === item.ans) {
+          fb.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Correct deduction!</span>`;
+          setTimeout(() => {
+            State.m4.modalsStep++;
+            Game.save();
+            this.renderM4Modals();
+          }, 650);
+        } else {
+          fb.innerHTML = `<span class="text-red-400">✗ ${item.wrong} Try again.</span>`;
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 05 — PHASE 1: FANNED A4 CASE DOCUMENTS
+         ----------------------------------------------------------------------- */
+      m5DocsData: {
+        A: {
+          title: 'DOCUMENT A — SECURITY REPORT',
+          lines: [
+            'SECURITY REPORT',
+            'Camera: 04',
+            'Recording: No recording from 8:20 p.m. to 9:05 p.m.',
+            'System access: MARK EVANS',
+            'Report edited: 11:15 p.m.'
+          ]
+        },
+        B: {
+          title: 'DOCUMENT B — HOTEL RECORD',
+          lines: [
+            'HOTEL NIGHT STAR',
+            'Guest: Evark Mans',
+            'Room: 04',
+            'Check-in: 8:45 p.m.',
+            'Meeting: 9:00 p.m.',
+            'Payment: Cash',
+            'Special request: Room away from reception.'
+          ]
+        },
+        C: {
+          title: 'DOCUMENT C — WITNESS DESCRIPTION',
+          lines: [
+            'WITNESS DESCRIPTION',
+            'Olivia Brown:',
+            '- Silver watch.',
+            '- Dark blue watch face.',
+            'Sophie Miller:',
+            '- Dark jacket.',
+            '- Nervous behaviour.',
+            '- Checked his phone frequently.'
+          ]
+        },
+        D: {
+          title: 'DOCUMENT D — EMPLOYEE PROFILE',
+          lines: [
+            'EMPLOYEE PROFILE',
+            'Name: Mark Evans',
+            'Position: Security Guard',
+            'Access:',
+            '- Security cameras.',
+            '- Police records.',
+            'Personal item:',
+            '- Silver watch with a dark blue face.'
+          ]
+        }
+      },
+
+      renderM5Docs() {
+        UI.setBackground('background/secret code background.jfif', true);
+        const allViewed = Object.values(State.m5.docsViewed).every(Boolean);
+        const rotations = { A: '-8deg', B: '-3deg', C: '3deg', D: '8deg' };
+
+        document.getElementById('stage').innerHTML = `
+          <div class="w-full max-w-6xl flex flex-col items-center space-y-6 animate-fade-in">
+            <div class="noir-card px-6 py-4 rounded-2xl text-center max-w-2xl">
+              <div class="text-xs font-mono-doc text-amber-400 uppercase tracking-widest">Mission 05 — Final Case Files</div>
+              <h2 class="text-2xl font-serif-noir font-bold text-stone-100 mt-1">EXAMINE ALL FOUR DOCUMENTS</h2>
+              <p class="text-xs sm:text-sm text-stone-300 mt-1">Hover to lift a document and click to read the full report.</p>
+            </div>
+
+            <!-- Fanned A4 Papers -->
+            <div class="flex flex-wrap justify-center items-center gap-4 sm:-space-x-8 py-6 w-full">
+              ${['A', 'B', 'C', 'D'].map((k, idx) => {
+                const doc = this.m5DocsData[k];
+                const viewed = State.m5.docsViewed[k];
+                return `
+                  <div onclick="Scenes.openM5Doc('${k}')"
+                    style="transform: rotate(${rotations[k]}); z-index: ${10 + idx};"
+                    class="doc-fan-card paper-sheet w-52 sm:w-56 h-72 rounded-sm p-4 flex flex-col justify-between relative">
+                    <div>
+                      <div class="flex justify-between items-center border-b border-stone-500/40 pb-1.5 mb-2">
+                        <span class="text-[10px] font-mono-doc font-bold text-red-900">FILE ${k}</span>
+                        ${viewed ? '<span class="text-[10px] font-bold text-emerald-800">✓ READ</span>' : '<span class="text-[10px] text-stone-600">UNREAD</span>'}
+                      </div>
+                      <div class="font-typewriter text-xs font-bold text-stone-900 mb-2">${doc.lines[0]}</div>
+                      <div class="font-mono-doc text-[11px] text-stone-800 space-y-1 leading-snug">
+                        ${doc.lines.slice(1, 5).map(l => `<div>${l}</div>`).join('')}
+                      </div>
+                    </div>
+                    <div class="text-[10px] font-mono-doc text-red-900/80 border-t border-stone-500/30 pt-1.5 text-center uppercase tracking-wider">
+                      Click to Open
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <button onclick="Game.goTo('m5_who')" class="btn-noir px-8 py-3.5 rounded-xl text-sm uppercase">
+              ${allViewed ? 'Identify the Inside Man →' : 'Skip to Accusation (Recommend reading all 4) →'}
+            </button>
+          </div>
+        `;
+      },
+
+      openM5Doc(k) {
+        const doc = this.m5DocsData[k];
+        State.m5.docsViewed[k] = true;
+        Game.save();
+        UI.openModal(`
+          <div class="paper-sheet max-w-xl mx-auto rounded-md p-6 sm:p-8 space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-stone-700/40 pb-3">
+              <div class="font-mono-doc text-xs font-bold text-red-900 tracking-widest">${doc.title}</div>
+              <button onclick="UI.closeModal(); Scenes.renderM5Docs();" class="text-stone-700 hover:text-black text-2xl leading-none">&times;</button>
+            </div>
+            <div class="font-typewriter text-stone-900 text-base sm:text-lg space-y-2 py-2">
+              ${doc.lines.map((l, i) => i === 0 ? `<div class="font-bold text-xl underline mb-3">${l}</div>` : `<div>${l}</div>`).join('')}
+            </div>
+            <div class="pt-4 border-t border-stone-600/30 flex justify-end">
+              <button onclick="UI.closeModal(); Scenes.renderM5Docs();" class="bg-[#231c15] hover:bg-[#382d22] text-amber-100 px-6 py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase">
+                Close Document
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 05 — TASK 1: WHO IS LYING?
+         ----------------------------------------------------------------------- */
+      renderM5Who() {
+        UI.setBackground('background/secret code background.jfif', true);
+        document.getElementById('stage').innerHTML = `
+          <div class="w-full max-w-5xl space-y-6 animate-fade-in">
+            <div class="noir-card rounded-2xl p-6 text-center">
+              <div class="text-xs font-mono-doc text-red-400 uppercase tracking-widest">Task 1 — Final Accusation</div>
+              <h2 class="text-2xl sm:text-3xl font-serif-noir font-bold text-stone-100 mt-1">WHO IS LYING?</h2>
+              <p class="text-sm text-stone-400 mt-1">Select the inside man based on the documents and witness testimonies.</p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+              ${Object.values(this.suspectsData).map(s => `
+                <button onclick="Scenes.accuseSuspect('${s.id}')"
+                  class="noir-card rounded-xl overflow-hidden text-left group hover:border-red-500 transition-all hover:-translate-y-1.5">
+                  <div class="h-56 overflow-hidden bg-black">
+                    <img src="${s.portrait}" ${s.portraitFallback ? `onerror="this.onerror=null;this.src='${s.portraitFallback}';"` : ''} alt="${s.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  </div>
+                  <div class="p-4">
+                    <div class="font-serif-noir font-bold text-stone-100 text-lg">${s.name}</div>
+                    <div class="text-xs font-mono-doc text-amber-400/90">${s.profession}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="whoFb" class="min-h-[24px] text-center"></div>
+
+            <div class="flex justify-center">
+              <button onclick="Game.goTo('m5_docs')" class="btn-secondary px-5 py-2 rounded-lg text-xs uppercase">← Review Documents</button>
+            </div>
+          </div>
+        `;
+      },
+
+      accuseSuspect(id) {
+        const fb = document.getElementById('whoFb');
+        if (id === 'mark') {
+          UI.toast('SUSPECT IDENTIFIED', 'Mark Evans matches the security access, camera gap, and silver watch!');
+          Game.goTo('m5_accuse');
+        } else {
+          fb.innerHTML = `
+            <div class="inline-block bg-red-950/90 border border-red-500 text-red-200 px-6 py-3 rounded-xl text-sm animate-fade-in">
+              <div class="font-mono-doc font-bold tracking-widest text-red-400">NOT ENOUGH EVIDENCE.</div>
+              <div class="mt-1">Review the four case documents carefully — look at who had system access and who owns the silver watch with a dark blue face.</div>
+            </div>
+          `;
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         MISSION 05 — TASK 2: BUILD YOUR ACCUSATION (ON-MONITOR 3-OPTION MCQ)
+         ----------------------------------------------------------------------- */
+      m5AccuseQuestions: [
+        {
+          id: 0,
+          prompt: '1. The inside man must be ______.',
+          options: ['Evark Mans', 'Mark Evans', 'Detective Carter'],
+          correct: 'Mark Evans',
+          hint: 'Evark Mans is the alias on the hotel record, while the employee profile points to the security guard.'
+        },
+        {
+          id: 1,
+          prompt: '2. He works at the ______.',
+          options: ['police station', 'security company', 'Hotel Night Star'],
+          correct: 'police station',
+          hint: 'Check Mark\'s employee profile — where is he employed as a security guard?'
+        },
+        {
+          id: 2,
+          prompt: '3. He has access to the security cameras and ______.',
+          options: ['hotel guest records', 'bank accounts', 'police records'],
+          correct: 'police records',
+          hint: 'Look at Document D (Employee Profile) under "Access".'
+        },
+        {
+          id: 3,
+          prompt: '4. Olivia saw a man with a silver ______.',
+          options: ['watch with a black face', 'watch with a dark blue face', 'ring with a dark blue stone'],
+          correct: 'watch with a dark blue face',
+          hint: 'Check Olivia\'s witness description in Document C very carefully.'
+        },
+        {
+          id: 4,
+          prompt: '5. Sophie saw a nervous man near the ______.',
+          options: ['Blue Moon restaurant', 'police station entrance', 'currency exchange'],
+          correct: 'currency exchange',
+          hint: 'Where does Sophie Miller work?'
+        },
+        {
+          id: 5,
+          prompt: '6. Mark\'s report was edited at ______.',
+          options: ['9:05 p.m.', '11:15 p.m.', '11:00 p.m.'],
+          correct: '11:15 p.m.',
+          hint: 'Check the exact "Report edited" timestamp on Document A (Security Report).'
+        }
+      ],
+      m5AccuseSelected: {},
+
+      renderM5Accuse() {
+        UI.setBackground(null, false);
+        document.getElementById('stage').innerHTML = `
+          <div class="monitor-stage animate-fade-in">
+            <img src="background/computer screen background.jfif" alt="Police Computer Monitor" class="monitor-bg-img" />
+            <div class="monitor-viewport">
+              <div class="flex items-center justify-between border-b-2 border-slate-400/70 pb-2 mb-3">
+                <div>
+                  <div class="text-[11px] font-mono-doc font-bold text-slate-600 uppercase tracking-widest">Task 2 — Official Police Report</div>
+                  <h2 class="text-lg sm:text-xl font-serif-noir font-bold text-slate-900">BUILD YOUR ACCUSATION</h2>
+                </div>
+                <span class="text-[11px] font-mono-doc font-bold text-emerald-700">POLICE_SYS</span>
+              </div>
+
+              <p class="text-xs font-mono-doc text-slate-700 mb-3">Select the accurate detail for each of the 6 statements below, then click CHECK.</p>
+
+              <div class="space-y-3 font-mono-doc text-xs sm:text-sm text-slate-900">
+                ${this.m5AccuseQuestions.map(q => {
+                  const sel = this.m5AccuseSelected[q.id];
+                  return `
+                    <div class="bg-white/80 border border-slate-300 rounded-xl p-3 space-y-2">
+                      <div class="font-bold text-slate-900">${q.prompt}</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        ${q.options.map((opt, optIdx) => {
+                          const isSelected = sel === opt;
+                          const btnCls = isSelected
+                            ? 'bg-slate-900 text-amber-300 border-slate-900 font-bold'
+                            : 'bg-slate-100 text-slate-900 border-slate-400 hover:border-blue-700 hover:bg-blue-50';
+                          return `
+                            <button id="accOpt_${q.id}_${optIdx}" onclick="Scenes.selectM5Accuse(${q.id}, ${optIdx})"
+                              class="text-left px-3 py-2 rounded-lg border text-xs transition ${btnCls}">
+                              ${opt}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                      <div id="accItemFb_${q.id}" class="text-xs min-h-[14px]"></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div id="accFb" class="text-xs font-mono-doc font-semibold min-h-[20px] mt-3"></div>
+
+              <div class="flex flex-wrap justify-end gap-2 mt-3 pb-2">
+                <button onclick="Scenes.retryM5Accusation()" class="bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-400 font-semibold px-4 py-2 rounded-lg text-xs uppercase">RETRY</button>
+                <button onclick="Scenes.checkM5Accusation()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold px-6 py-2 rounded-lg text-xs uppercase tracking-wider shadow">
+                  CHECK
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      selectM5Accuse(qId, optIdx) {
+        const q = this.m5AccuseQuestions.find(item => item.id === qId);
+        if (!q) return;
+        this.m5AccuseSelected[qId] = q.options[optIdx];
+        q.options.forEach((_, idx) => {
+          const btn = document.getElementById(`accOpt_${qId}_${idx}`);
+          if (!btn) return;
+          if (idx === optIdx) {
+            btn.className = 'text-left px-3 py-2 rounded-lg border text-xs transition bg-slate-900 text-amber-300 border-slate-900 font-bold';
+          } else {
+            btn.className = 'text-left px-3 py-2 rounded-lg border text-xs transition bg-slate-100 text-slate-900 border-slate-400 hover:border-blue-700 hover:bg-blue-50';
+          }
+        });
+      },
+
+      retryM5Accusation() {
+        this.m5AccuseSelected = {};
+        this.m5AccuseQuestions.forEach(q => {
+          q.options.forEach((_, idx) => {
+            const btn = document.getElementById(`accOpt_${q.id}_${idx}`);
+            if (btn) {
+              btn.className = 'text-left px-3 py-2 rounded-lg border text-xs transition bg-slate-100 text-slate-900 border-slate-400 hover:border-blue-700 hover:bg-blue-50';
+            }
+          });
+          const itemFb = document.getElementById(`accItemFb_${q.id}`);
+          if (itemFb) itemFb.innerHTML = '';
+        });
+        const fb = document.getElementById('accFb');
+        if (fb) fb.innerHTML = '';
+      },
+
+      checkM5Accusation() {
+        const fb = document.getElementById('accFb');
+        let allCorrect = true;
+        let missing = [];
+
+        this.m5AccuseQuestions.forEach(q => {
+          const itemFb = document.getElementById(`accItemFb_${q.id}`);
+          const chosen = this.m5AccuseSelected[q.id];
+          if (!chosen) {
+            allCorrect = false;
+            missing.push(`#${q.id + 1}`);
+            if (itemFb) itemFb.innerHTML = `<span class="text-amber-800">Please choose an option.</span>`;
+          } else if (chosen === q.correct) {
+            if (itemFb) itemFb.innerHTML = `<span class="text-emerald-800 font-bold">✓ Correct!</span>`;
+          } else {
+            allCorrect = false;
+            if (itemFb) itemFb.innerHTML = `<span class="text-red-700 font-semibold">✗ ${q.hint}</span>`;
+          }
+        });
+
+        if (allCorrect) {
+          fb.innerHTML = `<span class="text-emerald-800 font-bold">✓ Official Police Report verified!</span>`;
+          setTimeout(() => this.showCaseSolvedSequence(), 700);
+        } else if (missing.length) {
+          fb.innerHTML = `<span class="text-red-700">Please answer all 6 statements (missing: ${missing.join(', ')}).</span>`;
+        } else {
+          fb.innerHTML = `<span class="text-red-700">Some answers need correction. Review the feedback above and try again.</span>`;
+        }
+      },
+
+      showCaseSolvedSequence() {
+        UI.setBackground('background/detective office background.jfif', true);
+        this.renderCarterMessage(
+          "Good work, detective. We found our inside man. But I think there's something else you need to know.",
+          "Close Case File →",
+          () => {
+            AudioManager.startRingtone();
+            document.getElementById('stage').innerHTML = `
+              <div class="flex flex-col items-center justify-center space-y-8 text-center animate-fade-in">
+                <div class="border-4 border-emerald-500 text-emerald-400 font-typewriter text-4xl sm:text-6xl px-8 py-4 rounded-lg tracking-widest animate-stamp shadow-[0_0_40px_rgba(16,185,129,0.35)] bg-black/70">
+                  CASE SOLVED
+                </div>
+                <p class="font-typewriter text-stone-300 text-sm sm:text-base max-w-md">
+                  Wait... your phone is ringing.
+                </p>
+                <button onclick="Game.goTo('final_phone')" class="btn-noir px-8 py-3.5 rounded-xl text-sm uppercase">
+                  Check Your Phone →
+                </button>
+              </div>
+            `;
+          }
+        );
+      },
+
+      /* -----------------------------------------------------------------------
+         FINAL SCENE — THE INSIDE MAN (TWO-BRANCH PHONE)
+         ----------------------------------------------------------------------- */
+      phoneState: { locked: false, step: 'ringing' },
+
+      renderFinalPhone() {
+        UI.setBackground('background/detective office background.jfif', true);
+        this.phoneState = { locked: false, step: 'ringing' };
+
+        document.getElementById('stage').innerHTML = `
+          <div class="flex flex-col items-center justify-center space-y-3 animate-fade-in">
+            <!-- Shrink-wrapped Phone Container: All 5 phone images share exact position & size -->
+            <div id="phoneWrap" class="vibrating select-none" style="position: relative; display: inline-block; height: min(85vh, 780px); width: auto;">
+              <img id="phoneImg" src="items/phone.png" alt="Detective Phone"
+                style="height: 100%; width: auto; display: block;"
+                class="pointer-events-none drop-shadow-[0_25px_45px_rgba(0,0,0,0.9)]" />
+
+              <!-- Invisible Left Hotspot (Decline / Red Circle) -->
+              <button id="hsReject" onclick="Scenes.handlePhoneReject()" aria-label="Decline Call"
+                style="position: absolute; left: 37.5%; top: 73.5%; width: 15%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: none;"
+                class="phone-hotspot"></button>
+
+              <!-- Invisible Right Hotspot (Answer / Green Circle) -->
+              <button id="hsAccept" onclick="Scenes.handlePhoneAccept()" aria-label="Answer Call"
+                style="position: absolute; left: 62.5%; top: 73.5%; width: 15%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: none;"
+                class="phone-hotspot"></button>
+
+              <!-- Full Screen Click Overlay (used for SMS tap / Photo tap) -->
+              <button id="hsScreen" class="hidden absolute inset-0 w-full h-full cursor-pointer bg-transparent border-0 focus:outline-none"></button>
+            </div>
+
+            <div id="phoneCaption" class="text-xs font-mono-doc text-amber-300/90 bg-black/70 border border-amber-500/30 px-4 py-1.5 rounded-full">
+              Incoming Call... Click Decline or Answer on the phone.
+            </div>
+
+            <button id="btnFallbackEndCall" class="hidden btn-secondary px-4 py-1.5 rounded-lg text-xs">
+              End Call (Audio Fallback)
+            </button>
+          </div>
+        `;
+
+        AudioManager.startRingtone();
+      },
+
+      /* -----------------------------------------------------------------------
+         FINAL SCENE — THE INSIDE MAN (TWO-BRANCH PHONE)
+         ----------------------------------------------------------------------- */
+      phoneState: { locked: false, step: 'ringing' },
+
+      renderFinalPhone() {
+        UI.setBackground('background/detective office background.jfif', true);
+        this.phoneState = { locked: false, step: 'ringing' };
+
+        document.getElementById('stage').innerHTML = `
+          <div class="flex flex-col items-center justify-center space-y-3 animate-fade-in">
+            <!-- Shrink-wrapped Phone Container: All 5 phone images share exact position & size -->
+            <div id="phoneWrap" class="vibrating select-none" style="position: relative; display: inline-block; height: min(85vh, 780px); width: auto;">
+              <img id="phoneImg" src="items/phone.png" alt="Detective Phone"
+                style="height: 100%; width: auto; display: block;"
+                class="pointer-events-none drop-shadow-[0_25px_45px_rgba(0,0,0,0.9)]" />
+
+              <!-- Invisible Left Hotspot (Decline / Red Circle) -->
+              <button id="hsReject" onclick="Scenes.handlePhoneReject()" aria-label="Decline Call"
+                style="position: absolute; left: 37.5%; top: 73.5%; width: 15%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: none;"
+                class="phone-hotspot"></button>
+
+              <!-- Invisible Right Hotspot (Answer / Green Circle) -->
+              <button id="hsAccept" onclick="Scenes.handlePhoneAccept()" aria-label="Answer Call"
+                style="position: absolute; left: 62.5%; top: 73.5%; width: 15%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: none;"
+                class="phone-hotspot"></button>
+
+              <!-- Full Screen Click Overlay (used for SMS tap / Photo tap) -->
+              <button id="hsScreen" class="hidden absolute inset-0 w-full h-full cursor-pointer bg-transparent border-0 focus:outline-none"></button>
+            </div>
+
+            <div id="phoneCaption" class="text-xs font-mono-doc text-amber-300/90 bg-black/70 border border-amber-500/30 px-4 py-1.5 rounded-full">
+              Incoming Call... Click Decline or Answer on the phone.
+            </div>
+
+            <button id="btnFallbackEndCall" class="hidden btn-secondary px-4 py-1.5 rounded-lg text-xs">
+              End Call (Audio Fallback)
+            </button>
+          </div>
+        `;
+
+        if (AudioManager.currentSrc !== 'items/phone call sound.mp3') {
+          AudioManager.play('items/phone call sound.mp3', { loop: true, forceMaxVolume: true, boost: 3.0 });
+        }
+      },
+
+      disableCallHotspots() {
+        const r = document.getElementById('hsReject');
+        const a = document.getElementById('hsAccept');
+        if (r) { r.disabled = true; r.classList.add('hidden'); }
+        if (a) { a.disabled = true; a.classList.add('hidden'); }
+        const wrap = document.getElementById('phoneWrap');
+        if (wrap) wrap.classList.remove('vibrating');
+      },
+
+      /* Branch 1 — Reject the Call */
+      handlePhoneReject() {
+        if (this.phoneState.locked) return;
+        this.phoneState.locked = true;
+        this.disableCallHotspots();
+        AudioManager.stopAll();
+
+        const img = document.getElementById('phoneImg');
+        const cap = document.getElementById('phoneCaption');
+        img.src = 'items/phone screen.png';
+        cap.textContent = 'Call rejected...';
+
+        setTimeout(() => {
+          if (State.scene !== 'final_phone') return;
+          AudioManager.play('items/sms sound.mp3');
+          img.src = 'items/phone sms.png';
+          cap.textContent = 'New message received. Click the phone screen to open.';
+
+          const hs = document.getElementById('hsScreen');
+          hs.classList.remove('hidden');
+          hs.onclick = () => {
+            hs.onclick = null;
+            AudioManager.play('items/sms sound.mp3');
+            img.src = 'items/sms photo.png';
+            cap.textContent = 'An anonymous photo arrived. Click the photo to enlarge.';
+
+            hs.onclick = () => {
+              hs.onclick = null;
+              hs.classList.add('hidden');
+              this.openSecretPhoto();
+            };
+          };
+        }, 2400);
+      },
+
+      /* Branch 2 — Accept the Call */
+      handlePhoneAccept() {
+        if (this.phoneState.locked) return;
+        this.phoneState.locked = true;
+        this.disableCallHotspots();
+        AudioManager.stopAll();
+
+        const img = document.getElementById('phoneImg');
+        const cap = document.getElementById('phoneCaption');
+        const fallbackBtn = document.getElementById('btnFallbackEndCall');
+
+        img.src = 'items/phone call.png';
+        cap.textContent = 'Call connected... Listen carefully.';
+
+        const afterCallEnds = () => {
+          if (State.scene !== 'final_phone') return;
+          fallbackBtn.classList.add('hidden');
+          img.src = 'items/phone screen.png';
+          cap.textContent = 'Call ended...';
+
+          setTimeout(() => {
+            if (State.scene !== 'final_phone') return;
+            AudioManager.play('items/sms sound.mp3');
+            img.src = 'items/sms photo.png';
+            cap.textContent = 'An anonymous photo arrived. Click the photo to enlarge.';
+
+            const hs = document.getElementById('hsScreen');
+            hs.classList.remove('hidden');
+            hs.onclick = () => {
+              hs.onclick = null;
+              hs.classList.add('hidden');
+              this.openSecretPhoto();
+            };
+          }, 2400);
+        };
+
+        fallbackBtn.onclick = () => {
+          AudioManager.stopAll();
+          afterCallEnds();
+        };
+
+        AudioManager.play('secret call.mp3', {
+          onEnded: afterCallEnds,
+          onError: () => {
+            cap.textContent = 'Audio could not autoplay — click below to continue after listening.';
+            fallbackBtn.classList.remove('hidden');
+          }
+        });
+      },
+
+      openSecretPhoto() {
+        UI.openModal(`
+          <div class="noir-card max-w-3xl mx-auto rounded-2xl overflow-hidden border border-red-500/40 animate-fade-in">
+            <div class="bg-black/80 p-4 flex justify-center">
+              <img src="carter secret photo.jfif" alt="Secret Photograph"
+                class="max-h-[70vh] w-auto object-contain rounded shadow-[0_0_40px_rgba(0,0,0,0.95)]" />
+            </div>
+            <div class="bg-[#0b0d14] px-6 py-4 flex justify-end border-t border-stone-800">
+              <button onclick="UI.closeModal(); Game.goTo('ending');" class="btn-noir px-7 py-2.5 rounded-xl text-sm uppercase">
+                Continue →
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -----------------------------------------------------------------------
+         FINAL SCREEN — CLIFFHANGER ENDING
+         ----------------------------------------------------------------------- */
+      renderEnding() {
+        UI.setBackground(null, false);
+        document.getElementById('stage').innerHTML = `
+          <div class="max-w-2xl w-full text-center space-y-6 px-4 py-12">
+            <div class="ending-line text-sm sm:text-base font-mono-doc tracking-[0.45em] text-red-500 uppercase" style="animation-delay: 0.4s;">
+              CASE 003
+            </div>
+            <h1 class="ending-line text-4xl sm:text-7xl font-serif-noir font-extrabold tracking-wider text-stone-100 drop-shadow-[0_0_30px_rgba(220,38,38,0.35)]" style="animation-delay: 1.4s;">
+              THE DETECTIVE
+            </h1>
+            <div class="space-y-2 pt-4">
+              <p class="ending-line font-typewriter text-lg sm:text-xl text-stone-300" style="animation-delay: 2.6s;">
+                You found the inside man.
+              </p>
+              <p class="ending-line font-typewriter text-lg sm:text-xl text-amber-300" style="animation-delay: 3.8s;">
+                But who is the man behind him?
+              </p>
+            </div>
+            <div class="ending-line pt-8 text-xs sm:text-sm font-mono-doc tracking-[0.35em] text-stone-500 uppercase" style="animation-delay: 5.0s;">
+              TO BE CONTINUED...
+            </div>
+            <div class="ending-line pt-8" style="animation-delay: 6.0s;">
+              <button onclick="Game.resetProgress()" class="btn-secondary px-6 py-2.5 rounded-xl text-xs uppercase tracking-widest">
+                Play Again
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* Redraw investigation board lines on resize */
+    window.addEventListener('resize', () => {
+      if (State.scene === 'm4_board') Scenes.drawBoardLines();
+    });
+
+    /* Initialize Game */
+    window.onload = () => {
+      Game.render();
+    };
+  </script>
+</body>
+</html>
